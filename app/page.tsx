@@ -63,7 +63,7 @@ const APP_ACCENT = "#9a4f2c";
 const APP_ACCENT_SECONDARY = "#c47a45";
 const AUTUMN_ACCENT = "#ff7a00";
 const AUTUMN_ACCENT_SECONDARY = "#ffd21f";
-const APP_VERSION = "2.4";
+const APP_VERSION = "2.5";
 const DAVID_AUTH_ID = "0989a80c-eaec-425b-a9e9-6ff0173c678d";
 const TRAM_REVIEW_EMAILS = new Set(["matejuher15@gmail.com"]);
 // ADMIN účet. ZMĚŇ na skutečný e-mail admina (stejný jako v admin-setup.sql a v Supabase Authentication).
@@ -139,6 +139,16 @@ const UPDATE_ITEMS_24 = [
   "31. 12. od 23:00 běží odpočet do půlnoci, pak ohňostroj a 1. 1. přání do nového roku.",
   "V Nastavení si vybereš hustotu sněhu: slabý, normální nebo vánice. Slabší telefony automaticky dostanou méně vloček.",
   "Tisk rozpisu a statistik je teď v barvách aktuálního motivu.",
+] as const;
+
+const UPDATE_ITEMS_25 = [
+  "Rok ve Směnovníku: přehraj si svůj rok – hodiny, nejčastější směnu, nejnabitější měsíc, nejlepší směnu a titul pro každého.",
+  "Dnes živě: na Přehledu je časová osa dneška s čárou aktuálního času. Hned vidíš, kdo je v práci a za jak dlouho končí.",
+  "Hledač společného volna v Událostech: vyber lidi a část dne, web najde volné dny a rovnou z nich založíš událost.",
+  "Nástěnka na Přehledu: krátké vzkazy pro celou partu a emoji reakce.",
+  "Do party přibyla Anička a každý má u jména svoje emoji.",
+  "Karty členů na Přehledu mají nové rozložení.",
+  "Tibík ukončil studium, jeho rozvrh proto z Přehledu zmizel.",
 ] as const;
 
 // Doplňková česká jména, která základní svátkové API nevrací.
@@ -615,22 +625,7 @@ export default function Home() {
   const [statsView, setStatsView] = useState<"months" | "weeks">("weeks");
   const [statsMonthKey, setStatsMonthKey] = useState<string | null>(() => isoToday().slice(0, 7));
   const [statsWeekStart, setStatsWeekStart] = useState<string | null>(() => currentStatsWeekStart());
-  const [tibiWeek, setTibiWeek] = useState<"odd" | "even">("odd");
   const [davidWeek, setDavidWeek] = useState<"odd" | "even">("even");
-  const [tibiOdd] = useState<WeekSchedule>(() => ({
-    Po: [{ subject: "—" }, { subject: "MAT" }, { subject: "ČJ" }, { subject: "ICT" }, { subject: "SAZ" }, { subject: "AJ" }, { subject: "AEI" }, { subject: "—" }],
-    Út: [{ subject: "EK" }, { subject: "AEI" }, { subject: "MV" }, { subject: "AJ" }, { subject: "TV" }, { subject: "TV" }, { subject: "ČJ" }, { subject: "E" }],
-    St: [{ subject: "—" }, { subject: "—" }, { subject: "EIM" }, { subject: "TEOV" }, { subject: "AJ" }, { subject: "SAZ" }, { subject: "ČJ / M" }, { subject: "M / ČJ" }],
-    Čt: [{ subject: "—" }, { subject: "MV" }, { subject: "AJ" }, { subject: "M" }, { subject: "SAZ" }, { subject: "TEOV" }, { subject: "F" }, { subject: "—" }],
-    Pá: [{ subject: "—" }, { subject: "ČJ" }, { subject: "M" }, { subject: "TEOV" }, { subject: "PŘES->" }, { subject: "PRAXE" }, { subject: "PRAXE" }, { subject: "PRAXE" }],
-  }));
-  const [tibiEven] = useState<WeekSchedule>(() => ({
-    Po: [{ subject: "—" }, { subject: "AJ" }, { subject: "TEOV" }, { subject: "AEI" }, { subject: "F" }, { subject: "ICT" }, { subject: "ČJ" }, { subject: "M" }],
-    Út: [{ subject: "—" }, { subject: "M" }, { subject: "SAZ" }, { subject: "ČJ" }, { subject: "TV" }, { subject: "TV" }, { subject: "AJ" }, { subject: "MV" }],
-    St: [{ subject: "—" }, { subject: "E" }, { subject: "ČJ" }, { subject: "TEOV" }, { subject: "SAZ" }, { subject: "ČJ / M" }, { subject: "M / ČJ" }, { subject: "—" }],
-    Čt: [{ subject: "—" }, { subject: "EIM" }, { subject: "EK" }, { subject: "MV" }, { subject: "SAZ" }, { subject: "AJ" }, { subject: "AEI" }, { subject: "—" }],
-    Pá: [{ subject: "—" }, { subject: "M" }, { subject: "TEOV" }, { subject: "AJ" }, { subject: "PŘES->" }, { subject: "PRAXE" }, { subject: "PRAXE" }, { subject: "PRAXE" }],
-  }));
   const [davidSchool] = useState<WeekSchedule>(() => ({
     Po: [
       { subject: "—" },
@@ -1659,10 +1654,10 @@ export default function Home() {
       <Sidebar activePage={activePage} setActivePage={setActivePage} currentPerson={currentPerson} onLogout={logout} adventBadge={todaysDoorWaiting(adventOpened)} />
       <section className="w-full lg:ml-[252px]">
         <div className="w-full px-4 pb-28 pt-24 sm:px-6 lg:px-8 xl:px-10 2xl:px-12 lg:pb-16 lg:pt-10">
-          {activePage === "overview" && <Overview people={members} shifts={shifts} currentPerson={currentPerson} events={events} nameDay={nameDay} openAddShift={openAddShift} tibiWeek={tibiWeek} setTibiWeek={setTibiWeek} tibiOdd={tibiOdd} tibiEven={tibiEven} davidSchool={davidSchool} davidWeek={davidWeek} setDavidWeek={setDavidWeek} practice={practice} openPractice={(date)=>{setPracticePresetDate(date||"");setShowPracticeModal(true);}} deletePractice={deletePractice} adventOpened={adventOpened} onOpenAdvent={()=>setActivePage("advent")} animations={animationsEnabled} /> }
+          {activePage === "overview" && <Overview allPeople={people} people={members} shifts={shifts} currentPerson={currentPerson} events={events} nameDay={nameDay} openAddShift={openAddShift} davidSchool={davidSchool} davidWeek={davidWeek} setDavidWeek={setDavidWeek} practice={practice} openPractice={(date)=>{setPracticePresetDate(date||"");setShowPracticeModal(true);}} deletePractice={deletePractice} adventOpened={adventOpened} onOpenAdvent={()=>setActivePage("advent")} animations={animationsEnabled} /> }
           {activePage === "advent" && <AdventPage opened={adventOpened} onOpenDoor={openAdventDoor} onAction={(a)=>{ if (a === "message") { setInboxTab("message"); setActivePage("inbox"); } else setActivePage("events"); }} />}
           {activePage === "shifts" && <ShiftsPage people={members} shifts={shifts} currentPerson={currentPerson} selectedPerson={selectedPerson} setSelectedPerson={setSelectedPerson} month={month} year={year} changeMonth={changeMonth} goToToday={()=>{const n=new Date();setMonth(n.getMonth());setYear(n.getFullYear());}} filter={shiftFilter} setFilter={setShiftFilter} openAddShift={openAddShift} openEditShift={openEditShift} saveShiftRating={saveShiftRating} loading={loadingShifts} autumn={themeMode === "autumn"} /> }
-          {activePage === "events" && <EventsPage events={events} people={members} currentPerson={currentPerson} openCreate={()=>{setEditingEvent(null);setShowEventModal(true);}} deleteEvent={deleteEvent} onEditEvent={(e:EventItem)=>{setEditingEvent(e);setShowEventModal(true);}} />}
+          {activePage === "events" && <EventsPage shifts={shifts} practice={practice} onPlanFree={(date,time,ids)=>{setEditingEvent({id:"",title:"",date,time,place:"",description:"",participants:ids,category:"other"});setShowEventModal(true);}} events={events} people={members} currentPerson={currentPerson} openCreate={()=>{setEditingEvent(null);setShowEventModal(true);}} deleteEvent={deleteEvent} onEditEvent={(e:EventItem)=>{setEditingEvent(e);setShowEventModal(true);}} />}
           {activePage === "updates" && <UpdatesPage />}
           {activePage === "inbox" && <InboxPage messages={messages} notifications={notifications} people={people} currentPerson={currentPerson} tab={inboxTab} shifts={shifts} onRateShift={saveShiftRating} onSend={sendMessage} onMarkMessageRead={markMessageRead} onMarkNotificationsRead={markNotificationsRead} isAdmin={isAdmin} onDeleteMessage={deleteMessage} onEditMessage={editMessage} />}
           {activePage === "reviews" && <ReviewsPage shifts={shifts} people={people} currentPerson={currentPerson} onRateShift={saveShiftRating} />}
@@ -1860,12 +1855,13 @@ function personEmoji(person: Person) {
   return PERSON_EMOJI_BY_EMAIL[person.email.toLowerCase()] ?? PERSON_EMOJI_BY_NAME[person.name.trim().toLowerCase()] ?? "";
 }
 
-function Overview({ people, shifts, currentPerson, events, nameDay, openAddShift, tibiWeek, setTibiWeek, tibiOdd, tibiEven, davidSchool, davidWeek, setDavidWeek, practice, openPractice, deletePractice, adventOpened, onOpenAdvent, animations }: { people:Person[]; shifts:Shift[]; currentPerson:Person|null; events:EventItem[]; nameDay:string; openAddShift:(date?:string)=>void; tibiWeek:"odd"|"even"; setTibiWeek:(v:"odd"|"even")=>void; tibiOdd:WeekSchedule;tibiEven:WeekSchedule;davidSchool:WeekSchedule;davidWeek:"odd"|"even";setDavidWeek:(v:"odd"|"even")=>void;practice:PracticeItem[];openPractice:(date?:string)=>void;deletePractice:(id:string)=>Promise<void>; adventOpened:number[]; onOpenAdvent:()=>void; animations:boolean; }) {
+function Overview({ people, shifts, currentPerson, events, nameDay, openAddShift, davidSchool, davidWeek, setDavidWeek, practice, openPractice, deletePractice, adventOpened, onOpenAdvent, animations, allPeople }: { allPeople:Person[]; people:Person[]; shifts:Shift[]; currentPerson:Person|null; events:EventItem[]; nameDay:string; openAddShift:(date?:string)=>void; davidSchool:WeekSchedule;davidWeek:"odd"|"even";setDavidWeek:(v:"odd"|"even")=>void;practice:PracticeItem[];openPractice:(date?:string)=>void;deletePractice:(id:string)=>Promise<void>; adventOpened:number[]; onOpenAdvent:()=>void; animations:boolean; }) {
   const [clock,setClock]=useState<number|null>(null);
   const seasonMode=useContext(ThemeModeCtx);
   const hwO=seasonMode==="halloween";
   const [seasonA,seasonB]=seasonIcons(seasonMode);
   const [detailPerson,setDetailPerson]=useState<Person|null>(null);
+  const [showYear,setShowYear]=useState(false);
   useEffect(()=>{setClock(Date.now());const interval=setInterval(()=>setClock(Date.now()),60000);return()=>clearInterval(interval);},[]);
   const today=isoToday();
   const currentParity=isoWeekNumber(new Date())%2===1?"odd":"even";
@@ -1928,11 +1924,12 @@ function Overview({ people, shifts, currentPerson, events, nameDay, openAddShift
     }
     return null;
   },[people.length,shifts,today]);
-  return <div><PageHeader eyebrow="SMĚNOVNÍK" title="Přehled" description="Všechno důležité na jednom místě." action={<div className="w-full rounded-2xl border border-orange-400/20 bg-black/20 px-5 py-3.5 backdrop-blur-sm sm:w-auto sm:min-w-[340px] xl:min-w-[390px]"><div className="text-[9px] font-bold uppercase tracking-[.18em] text-orange-300/70">Dnešní povzbuzení</div><div className="mt-1.5 text-sm font-semibold text-slate-200">{dailyBoost(currentPerson)}</div></div>}/><AutumnSectionTitle text="Podzimní přehled"/>
+  return <div><PageHeader eyebrow="SMĚNOVNÍK" title="Přehled" description="Všechno důležité na jednom místě." action={<div className="w-full rounded-2xl border border-orange-400/20 bg-black/20 px-5 py-3.5 backdrop-blur-sm sm:w-auto sm:min-w-[340px] xl:min-w-[390px]"><div className="text-[9px] font-bold uppercase tracking-[.18em] text-orange-300/70">Dnešní povzbuzení</div><div className="mt-1.5 text-sm font-semibold text-slate-200">{dailyBoost(currentPerson)}</div></div>}/>{yearRecapVisible()&&people.length>0&&<YearBanner onOpen={()=>setShowYear(true)}/>}{showYear&&<YearRecap people={people} shifts={shifts} currentPerson={currentPerson} animations={animations} onClose={()=>setShowYear(false)}/>}<AutumnSectionTitle text="Podzimní přehled"/>
     <section className="mb-8 flex flex-wrap justify-center gap-3">{people.map(p=>{const todayShifts=todayShiftsByUser.get(p.id)??[];return <div key={p.id} role="button" tabIndex={0} aria-label={`Otevřít informace o směnách: ${p.name}`} onClick={()=>setDetailPerson(p)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setDetailPerson(p);}}} className="person-card group relative flex w-full sm:w-[calc(50%-6px)] lg:w-[calc(33.333%-8px)] xl:w-[calc(25%-9px)] cursor-pointer flex-col overflow-hidden rounded-3xl border bg-[linear-gradient(145deg,rgba(31,24,19,.96),rgba(14,12,10,.94))] p-5 text-left transition hover:-translate-y-1 hover:bg-white/[0.03] focus:outline-none focus:ring-2 focus:ring-orange-400/60" style={{borderColor:`${p.color}38`}}><div className="autumn-only season-title pointer-events-none absolute right-3 top-2 text-2xl opacity-20">{seasonB}</div><div className="relative flex items-center gap-4"><Avatar person={p} size={54}/><div className="min-w-0 flex-1"><div className="text-[15px] font-black">{p.name}{personEmoji(p)&&<span className="ml-2 whitespace-nowrap text-lg">{personEmoji(p)}</span>}</div></div></div><div className="relative mt-5 flex-1 rounded-2xl border border-white/[0.05] bg-black/20 p-4">{todayShifts.length>0?<div className="space-y-2">{todayShifts.map(s=><div key={s.id} className="rounded-xl border px-3 py-2" style={{borderColor:`${shiftInfo[s.type].color}38`,background:`${shiftInfo[s.type].color}0d`}}><div className="flex items-center gap-2 text-sm font-semibold" style={{color:shiftInfo[s.type].color}}><Icon name={shiftInfo[s.type].icon} size={16}/>{shiftInfo[s.type].short}</div><div className="mt-1 text-base font-black">{shiftTimeLabel(s)}</div></div>)}</div>:<div className="text-sm font-semibold text-slate-300">Dnes nemá směnu</div>}</div><div className="relative mt-3 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[.12em] text-slate-600 transition group-hover:text-orange-300"><span>Detail</span><Icon name="right" size={14}/></div></div>})}</section>
+    <section className="mb-8 grid gap-5 xl:grid-cols-[1.6fr_1fr]"><TodayTimeline people={people} shifts={shifts} practice={practice} nowMs={nowValue}/><BoardCard people={allPeople} currentPerson={currentPerson}/></section>
     <section className="mb-8 grid gap-5 lg:grid-cols-2 2xl:grid-cols-3"><WeatherCard/>{adventCountdownVisible()&&<AdventCountdownCard opened={adventOpened} onOpen={onOpenAdvent} animations={animations}/>}{christmasShiftsVisible()&&<ChristmasShiftsCard people={people} shifts={shifts}/>}</section>
     <section className="mb-8 grid gap-5 xl:grid-cols-[1.75fr_.95fr]"><Card className="p-5 sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h2 className="font-bold">Nejbližší směny</h2><p className="mt-1 text-xs text-slate-400">Seřazené podle toho, komu začíná směna nejdřív</p></div><button onClick={()=>openAddShift()} className="flex items-center gap-2 rounded-xl theme-primary px-3 py-2 text-xs font-bold text-white"><Icon name="plus" size={15}/>Přidat</button></div><div className="space-y-2">{upcoming.length===0?<Empty text="Zatím nejsou žádné směny."/>:upcomingGroups.map(group=><div key={group.key} className="space-y-2"><div className="px-1 pt-2 text-[11px] font-black uppercase tracking-[.14em] text-orange-300/80">{dayHeading(group.key,today)}</div>{group.items.map(s=>{const p=peopleById.get(s.userId);if(!p)return null;return <div key={s.id} className="flex items-center gap-3 rounded-2xl bg-black/20 p-3"><Avatar person={p} size={38}/><div className="flex-1"><div className="text-sm font-semibold">{p.name}</div><div className="mt-1 text-xs font-extrabold theme-text">{shiftCountdown(s,clock)}</div></div><div className="text-right"><div className="flex items-center justify-end gap-1 text-xs font-semibold" style={{color:shiftInfo[s.type].color}}><Icon name={shiftInfo[s.type].icon} size={13}/>{shiftInfo[s.type].short}</div><div className="mt-1 text-xs text-slate-400">{shiftTimeLabel(s)}</div></div></div>})}</div>)}</div></Card><Card className="relative overflow-hidden p-6"><div className="pointer-events-none absolute -right-3 -top-4 text-6xl opacity-10">{seasonA}</div><h2 className="font-bold">Informace</h2><p className="mt-1 text-xs text-slate-400">Dnešní rychlý přehled</p><div className="relative mx-auto mt-6 grid max-w-[390px] grid-cols-2 gap-3"><InfoBubble label="Směn tento měsíc" value={String(monthShiftCount)} icon="calendar"/><InfoBubble label="Směn dnes" value={String(todayShiftCount)} icon="clock"/><div className="col-span-2 mx-auto -my-1 flex h-28 w-28 flex-col items-center justify-center rounded-full border border-orange-300/25 bg-orange-500/10 text-center shadow-[0_0_45px_rgba(249,115,22,.12)]"><div className="text-2xl">{hwO?"🎃":seasonMode==="winter"?(isFestiveSeason()?"🎄":"❄️"):"🍂"}</div><div className="mt-1 text-sm font-black capitalize text-orange-200">{dateInfo.weekday}</div><div className="text-xs font-semibold text-orange-300/70">{dateInfo.date}</div></div><InfoBubble label="Událostí dnes" value={String(todayEventCount)} icon="event"/><InfoBubble label="Dnešní svátek" value={nameDay||"Načítám…"} icon="users" small/><div className="col-span-2"><InfoBubble label="Příští společné volno" icon="calendar" small value={commonFreeDay?dayHeading(commonFreeDay,today):"Zatím žádné v rozpisu"}/></div><div className="col-span-2"><InfoBubble label="Nejbližší událost" icon="event" small value={nextEvent?<><div className="truncate">{nextEvent.title}</div><div className="mt-1 text-xs font-semibold text-orange-200/80">{dateCountdown(nextEvent.date,today)} · {formatDate(nextEvent.date)}{nextEvent.time?` · ${nextEvent.time}`:""}</div></>:"Žádná naplánovaná"}/></div><div className="col-span-2"><InfoBubble label="Nejbližší narozeniny" icon="users" small value={nextBirthday?<><div className="truncate">🎂 {nextBirthday.person.name}</div><div className="mt-1 text-xs font-semibold text-orange-200/80">{dateCountdown(nextBirthday.date,today)} · {new Date(`${nextBirthday.date}T12:00:00`).toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric"})} · {nextBirthday.age}. narozeniny</div></>:"Zatím nikdo nemá zadané datum narození"}/></div></div></Card></section>
-    <section><div className="mb-4"><h2 className="text-lg font-bold">Škola a praxe</h2><p className="mt-1 text-xs text-slate-500">Rozvrhy na jednom místě.</p></div><div className="grid gap-6"><SchoolSchedule title="Tibíkův rozvrh" person={people.find(p=>p.email==="08matytibi3115@gmail.com")} schedule={tibiWeek==="odd"?tibiOdd:tibiEven} weekParity={tibiWeek} switcher={<div className="flex gap-2"><SmallToggle active={tibiWeek==="odd"} onClick={()=>setTibiWeek("odd")}>Lichý týden{thisWeekBadge("odd")}</SmallToggle><SmallToggle active={tibiWeek==="even"} onClick={()=>setTibiWeek("even")}>Sudý týden{thisWeekBadge("even")}</SmallToggle></div>}/><div><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><span className="text-xl opacity-70">{seasonB}</span><div><h3 className="font-bold text-[#f1e7dc]">Davčův rozvrh</h3><p className="text-xs text-[#9f8d7e]">Sudý = škola, lichý = praxe</p></div></div><div className="flex gap-2"><SmallToggle active={davidWeek==="odd"} onClick={()=>setDavidWeek("odd")}>Lichý týden{thisWeekBadge("odd")}</SmallToggle><SmallToggle active={davidWeek==="even"} onClick={()=>setDavidWeek("even")}>Sudý týden{thisWeekBadge("even")}</SmallToggle></div></div>{davidWeek==="even"?<SchoolSchedule title="Davčův školní rozvrh" person={people.find(p=>p.email==="dkudlata9@gmail.com")} schedule={davidSchool} weekParity="even"/>:<DavidPracticeSchedule practice={practice} canEdit={currentPerson?.email==="dkudlata9@gmail.com"||isAdminEmail(currentPerson?.email)} onAdd={openPractice} onDelete={deletePractice}/>}</div></div></section>
+    <section><div className="mb-4"><h2 className="text-lg font-bold">Škola a praxe</h2><p className="mt-1 text-xs text-slate-500">Davčův rozvrh a praxe.</p></div><div className="grid gap-6"><div className="min-w-0"><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><span className="text-xl opacity-70">{seasonB}</span><div><h3 className="font-bold text-[#f1e7dc]">Davčův rozvrh</h3><p className="text-xs text-[#9f8d7e]">Sudý = škola, lichý = praxe</p></div></div><div className="flex gap-2"><SmallToggle active={davidWeek==="odd"} onClick={()=>setDavidWeek("odd")}>Lichý týden{thisWeekBadge("odd")}</SmallToggle><SmallToggle active={davidWeek==="even"} onClick={()=>setDavidWeek("even")}>Sudý týden{thisWeekBadge("even")}</SmallToggle></div></div>{davidWeek==="even"?<SchoolSchedule title="Davčův školní rozvrh" person={people.find(p=>p.email==="dkudlata9@gmail.com")} schedule={davidSchool} weekParity="even"/>:<DavidPracticeSchedule practice={practice} canEdit={currentPerson?.email==="dkudlata9@gmail.com"||isAdminEmail(currentPerson?.email)} onAdd={openPractice} onDelete={deletePractice}/>}</div></div></section>
     {detailPerson&&(()=>{
       const currentShift=shifts
         .filter(s=>s.userId===detailPerson.id&&s.type!=="vacation"&&s.type!=="sick")
@@ -2405,10 +2402,11 @@ function EventCard({event:e,people,currentPerson,today,past=false,onOpen,onDelet
   </div>;
 }
 
-function EventsPage({events,people,currentPerson,openCreate,deleteEvent,onEditEvent}:{onEditEvent:(e:EventItem)=>void;events:EventItem[];people:Person[];currentPerson:Person|null;openCreate:()=>void;deleteEvent:(id:string)=>Promise<void>}){
+function EventsPage({events,people,currentPerson,openCreate,deleteEvent,onEditEvent,shifts,practice,onPlanFree}:{shifts:Shift[];practice:PracticeItem[];onPlanFree:(date:string,time:string,ids:string[])=>void;onEditEvent:(e:EventItem)=>void;events:EventItem[];people:Person[];currentPerson:Person|null;openCreate:()=>void;deleteEvent:(id:string)=>Promise<void>}){
   const [selectedEvent,setSelectedEvent]=useState<EventItem|null>(null);
   const [category,setCategory]=useState<EventCategory|"all">("all");
   const [showPast,setShowPast]=useState(false);
+  const [showFinder,setShowFinder]=useState(false);
   const eventsMode=useContext(ThemeModeCtx);
   const today=isoToday();
   const monthKey=today.slice(0,7);
@@ -2431,7 +2429,8 @@ function EventsPage({events,people,currentPerson,openCreate,deleteEvent,onEditEv
   const card=(e:EventItem,isPast=false)=><EventCard key={e.id} event={e} people={people} currentPerson={currentPerson} today={today} past={isPast} onOpen={()=>setSelectedEvent(e)} onDelete={()=>confirmDelete(e)}/>;
 
   return <div>
-    <PageHeader eyebrow="PLÁNY" title="Události" description="Společné akce, výlety, sport a další plány." action={<button type="button" onClick={openCreate} className="flex items-center gap-2 rounded-xl theme-primary px-4 py-2.5 text-xs font-bold text-white"><Icon name="plus" size={16}/>Nová událost</button>}/>
+    <PageHeader eyebrow="PLÁNY" title="Události" description="Společné akce, výlety, sport a další plány." action={<div className="flex flex-wrap gap-2"><button type="button" aria-expanded={showFinder} onClick={()=>setShowFinder(v=>!v)} className="flex items-center gap-2 rounded-xl border border-white/[0.10] bg-white/[0.04] px-4 py-2.5 text-xs font-bold text-slate-200 transition hover:bg-white/[0.08]"><Icon name="users" size={16}/>Najít společné volno</button><button type="button" onClick={openCreate} className="flex items-center gap-2 rounded-xl theme-primary px-4 py-2.5 text-xs font-bold text-white"><Icon name="plus" size={16}/>Nová událost</button></div>}/>
+    {showFinder&&<FreeTimeFinder people={people} shifts={shifts} practice={practice} onPlan={onPlanFree} onClose={()=>setShowFinder(false)}/>}
     <AutumnSectionTitle text="Podzimní plány"/>
 
     <div className="mb-6 flex flex-wrap gap-2">
@@ -2671,14 +2670,14 @@ function EventModal({people,onClose,onSave,initial}:{people:Person[];onClose:()=
     setSaving(false);
   };
 
-  return <Modal onClose={onClose}><h2 className="font-bold">{initial?"Upravit událost":"Nová událost"}</h2><div className="mt-5 space-y-4">
+  return <Modal onClose={onClose}><h2 className="font-bold">{initial?.id?"Upravit událost":"Nová událost"}</h2><div className="mt-5 space-y-4">
     <div>
       <label className="mb-2 block text-xs text-slate-400">Kategorie</label>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {(Object.keys(EVENT_CATEGORIES) as EventCategory[]).map(c=>{const cat=EVENT_CATEGORIES[c];const active=category===c;return <button type="button" key={c} onClick={()=>setCategory(c)} className="flex flex-col items-center gap-1 rounded-xl border px-2 py-2.5 text-[11px] font-bold transition hover:-translate-y-0.5" style={active?{borderColor:`${cat.color}80`,background:`${cat.color}1c`,color:cat.color}:{borderColor:"rgba(255,255,255,.07)",color:"#94a3b8"}}><span className="text-xl">{cat.emoji}</span>{cat.label}</button>;})}
       </div>
     </div>
-    <Input label="Název" value={title} onChange={setTitle}/><div className="grid grid-cols-2 gap-3"><ModernDateInput label="Datum" value={date} onChange={setDate}/><Input label="Čas" type="time" value={time} onChange={setTime}/></div><Input label="Místo" value={place} onChange={setPlace}/><div><label className="mb-2 block text-xs text-slate-400">Popis</label><textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} className="w-full rounded-xl border border-white/[0.08] bg-black/20 px-4 py-3 text-sm outline-none"/></div><div><label className="mb-2 block text-xs text-slate-400">Účastníci</label><div className="flex flex-wrap gap-2">{people.map(p=><button type="button" key={p.id} onClick={()=>setParticipants(prev=>prev.includes(p.id)?prev.filter(x=>x!==p.id):[...prev,p.id])} className="flex items-center gap-2 rounded-xl border px-3 py-2 text-xs" style={participants.includes(p.id)?{borderColor:`${p.color}60`,background:`${p.color}10`}:{borderColor:"rgba(255,255,255,.06)"}}><Avatar person={p} size={22}/>{p.name}</button>)}</div></div></div><div className="mt-6 flex justify-end gap-2"><button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-white/[0.08] px-4 py-3 text-xs text-slate-400 disabled:opacity-50">Zrušit</button><button type="button" onClick={submit} disabled={saving||!title.trim()||!date} className="rounded-xl theme-primary px-5 py-3 text-xs font-bold text-white shadow-[0_8px_22px_rgba(128,58,18,.22)] hover:brightness-110 disabled:opacity-50">{saving?(initial?"Ukládám…":"Vytvářím…"):(initial?"Uložit změny":"Vytvořit")}</button></div></Modal>
+    <Input label="Název" value={title} onChange={setTitle}/><div className="grid grid-cols-2 gap-3"><ModernDateInput label="Datum" value={date} onChange={setDate}/><Input label="Čas" type="time" value={time} onChange={setTime}/></div><Input label="Místo" value={place} onChange={setPlace}/><div><label className="mb-2 block text-xs text-slate-400">Popis</label><textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} className="w-full rounded-xl border border-white/[0.08] bg-black/20 px-4 py-3 text-sm outline-none"/></div><div><label className="mb-2 block text-xs text-slate-400">Účastníci</label><div className="flex flex-wrap gap-2">{people.map(p=><button type="button" key={p.id} onClick={()=>setParticipants(prev=>prev.includes(p.id)?prev.filter(x=>x!==p.id):[...prev,p.id])} className="flex items-center gap-2 rounded-xl border px-3 py-2 text-xs" style={participants.includes(p.id)?{borderColor:`${p.color}60`,background:`${p.color}10`}:{borderColor:"rgba(255,255,255,.06)"}}><Avatar person={p} size={22}/>{p.name}</button>)}</div></div></div><div className="mt-6 flex justify-end gap-2"><button type="button" onClick={onClose} disabled={saving} className="rounded-xl border border-white/[0.08] px-4 py-3 text-xs text-slate-400 disabled:opacity-50">Zrušit</button><button type="button" onClick={submit} disabled={saving||!title.trim()||!date} className="rounded-xl theme-primary px-5 py-3 text-xs font-bold text-white shadow-[0_8px_22px_rgba(128,58,18,.22)] hover:brightness-110 disabled:opacity-50">{saving?(initial?.id?"Ukládám…":"Vytvářím…"):(initial?.id?"Uložit změny":"Vytvořit")}</button></div></Modal>
 }
 
 function PracticeModal({initialDate,onClose,onSave}:{initialDate?:string;onClose:()=>void;onSave:(p:PracticeItem)=>void}){const[date,setDate]=useState(initialDate||"");const[start,setStart]=useState("07:00");const[end,setEnd]=useState("14:00");const[note,setNote]=useState("");return <Modal onClose={onClose}><div className="flex items-center gap-2"><Icon name="briefcase"/><h2 className="font-bold">Přidat Davčův praxi</h2></div><div className="mt-5 space-y-4"><Input label="Datum" type="date" value={date} onChange={setDate}/><div className="grid grid-cols-2 gap-3"><Input label="Od" type="time" value={start} onChange={setStart}/><Input label="Do" type="time" value={end} onChange={setEnd}/></div><Input label="Poznámka" value={note} onChange={setNote}/></div><div className="mt-6 flex justify-end gap-2"><button onClick={onClose} className="rounded-xl border border-white/[0.08] px-4 py-3 text-xs text-slate-400">Zrušit</button><button onClick={()=>{if(date)onSave({id:crypto.randomUUID(),date,startTime:start,endTime:end,note})}} className="rounded-xl theme-primary px-5 py-3 text-xs font-bold text-white shadow-[0_8px_22px_rgba(128,58,18,.22)] hover:brightness-110">Uložit</button></div></Modal>}
@@ -2784,10 +2783,17 @@ function UpdatesPage(){
       <Card className="relative overflow-hidden p-6"><div className="text-5xl">🎁</div><div className="mt-5 text-3xl font-black">Aktualizace 2.4</div><div className="mt-2 text-sm text-slate-500">Advent a Vánoce</div><div className="mt-6 rounded-2xl border border-orange-300/10 bg-orange-300/[0.04] p-4 text-sm leading-6 text-slate-300">Adventní kalendář s 24 okénky, počasí, vánoční přehled směn, svátky v kalendáři, zimní statistiky a novoroční ohňostroj.</div></Card>
       <Card className="p-6"><h2 className="font-bold">Co je nového ve verzi 2.4</h2><UpdateList items={UPDATE_ITEMS_24}/></Card>
     </div>
+
+    <div className="my-8 flex items-center gap-3"><div className="h-px flex-1 bg-gradient-to-r from-transparent via-orange-300/20 to-orange-300/40"/><div className="rounded-full border border-orange-300/20 bg-orange-400/[0.06] px-4 py-2 text-xs font-black uppercase tracking-[.18em] text-orange-300">Aktualizace 2.5</div><div className="h-px flex-1 bg-gradient-to-l from-transparent via-orange-300/20 to-orange-300/40"/></div>
+
+    <div className="grid gap-5 lg:grid-cols-[.7fr_1.3fr]">
+      <Card className="relative overflow-hidden p-6"><div className="text-5xl">🎬</div><div className="mt-5 text-3xl font-black">Aktualizace 2.5</div><div className="mt-2 text-sm text-slate-500">Rok ve Směnovníku a nástěnka</div><div className="mt-6 rounded-2xl border border-orange-300/10 bg-orange-300/[0.04] p-4 text-sm leading-6 text-slate-300">Přehrání celého roku, živá osa dneška, hledač společného volna a nástěnka s reakcemi.</div></Card>
+      <Card className="p-6"><h2 className="font-bold">Co je nového ve verzi 2.5</h2><UpdateList items={UPDATE_ITEMS_25}/></Card>
+    </div>
   </div>;
 }
 
-function UpdateIntroModal({onDone}:{onDone:()=>void}){return <Modal onClose={()=>{}}><div className="text-center"><div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-400/10 text-3xl">❄️</div><div className="mt-4 text-[10px] font-black uppercase tracking-[.22em] text-sky-300">Směnovník {APP_VERSION}</div><h2 className="mt-2 text-2xl font-black">Vítej v aktualizaci {APP_VERSION}</h2><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Adventní kalendář, počasí, Vánoce ve Směnovníku, svátky v kalendáři a mnohem víc zimy.</p></div><div className="mt-6 max-h-[42vh] space-y-2 overflow-y-auto pr-1">{UPDATE_ITEMS_24.map(item=><div key={item} className="flex gap-3 rounded-xl bg-white/[0.025] p-3"><span className="text-sky-300">✓</span><span className="text-sm text-slate-300">{item}</span></div>)}</div><button type="button" onClick={onDone} className="mt-6 w-full rounded-2xl theme-primary py-3.5 text-sm font-black text-white">Super, přečetl jsem si to</button></Modal>}
+function UpdateIntroModal({onDone}:{onDone:()=>void}){return <Modal onClose={()=>{}}><div className="text-center"><div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-400/10 text-3xl">❄️</div><div className="mt-4 text-[10px] font-black uppercase tracking-[.22em] text-sky-300">Směnovník {APP_VERSION}</div><h2 className="mt-2 text-2xl font-black">Vítej v aktualizaci {APP_VERSION}</h2><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Přehraj si svůj rok, podívej se, kdo je právě v práci, najděte společné volno a nech partě vzkaz na nástěnce.</p></div><div className="mt-6 max-h-[42vh] space-y-2 overflow-y-auto pr-1">{UPDATE_ITEMS_25.map(item=><div key={item} className="flex gap-3 rounded-xl bg-white/[0.025] p-3"><span className="text-sky-300">✓</span><span className="text-sm text-slate-300">{item}</span></div>)}</div><button type="button" onClick={onDone} className="mt-6 w-full rounded-2xl theme-primary py-3.5 text-sm font-black text-white">Super, přečetl jsem si to</button></Modal>}
 
 // Pixelová zvířátka, která občas přeběhnou (nebo přeletí) po obrazovce – každý člen má svoje.
 // Mřížky „kostiček“; písmena odkazují do palety daného zvířete. Všechna zvířata hledí doprava (při chůzi doleva se zrcadlí).
@@ -3969,4 +3975,356 @@ function NewYearLayer({ animations }: { animations: boolean }) {
       <button type="button" onClick={close} className="mt-4 rounded-xl border border-white/15 px-5 py-2.5 text-xs font-bold text-slate-200 hover:bg-white/10">Díky, zavřít</button>
     </div>}
   </>, document.body);
+}
+
+// ===================== VERZE 2.5: živá osa, hledač volna, nástěnka, rok ve Směnovníku =====================
+
+const PRACTICE_EMAIL = "dkudlata9@gmail.com"; // praxe v tabulce practices patří Davčovi
+const clockLabel = (d: Date) => d.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+const isWorkShift = (s: Shift) => s.type !== "vacation" && s.type !== "sick";
+
+type BusyBlock = { key: string; start: Date; end: Date; label: string; color: string };
+function practiceBlock(p: PracticeItem): BusyBlock {
+  const start = new Date(`${p.date}T${p.startTime || "07:00"}:00`);
+  const end = new Date(`${p.date}T${p.endTime || "14:00"}:00`);
+  return { key: `practice-${p.id}`, start, end, label: "Praxe", color: "#fb923c" };
+}
+function busyBlocks(person: Person, shifts: Shift[], practice: PracticeItem[], from: Date, to: Date): BusyBlock[] {
+  const list: BusyBlock[] = shifts.filter(s => s.userId === person.id && isWorkShift(s))
+    .map(s => ({ key: s.id, start: shiftStartAt(s), end: shiftEndAt(s), label: shiftInfo[s.type].short, color: shiftInfo[s.type].color }));
+  if (person.email.toLowerCase() === PRACTICE_EMAIL) list.push(...practice.map(practiceBlock));
+  return list.filter(b => b.start < to && b.end > from).sort((a, b) => a.start.getTime() - b.start.getTime());
+}
+
+// ---------- Živá osa dneška ----------
+function TodayTimeline({ people, shifts, practice, nowMs }: { people: Person[]; shifts: Shift[]; practice: PracticeItem[]; nowMs: number }) {
+  const today = isoToday();
+  const from = new Date(`${today}T00:00:00`);
+  const to = addDays(from, 1);
+  const span = to.getTime() - from.getTime();
+  const pct = (ms: number) => Math.min(100, Math.max(0, ((ms - from.getTime()) / span) * 100));
+  const rows = people.map(person => {
+    const blocks = busyBlocks(person, shifts, practice, from, to);
+    const absence = shifts.find(s => s.userId === person.id && !isWorkShift(s) && today >= s.date && today <= (s.endDate || s.date)) ?? null;
+    const active = blocks.find(b => b.start.getTime() <= nowMs && b.end.getTime() > nowMs) ?? null;
+    const next = blocks.find(b => b.start.getTime() > nowMs) ?? null;
+    let status = "Dnes volno";
+    if (active) {
+      const left = Math.max(1, Math.ceil((active.end.getTime() - nowMs) / 60000));
+      const h = Math.floor(left / 60), m = left % 60;
+      status = `Končí za ${h ? `${h} h ` : ""}${m || !h ? `${m} min` : ""}`.trim();
+    } else if (next) status = `Začíná v ${clockLabel(next.start)}`;
+    else if (absence) status = shiftInfo[absence.type].label;
+    else if (blocks.length > 0) status = "Dnes už má hotovo";
+    return { person, blocks, absence, active, status };
+  });
+  const working = rows.filter(r => r.active).length;
+  const nowPct = pct(nowMs);
+  return <Card className="relative min-w-0 overflow-hidden p-5 sm:p-6">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <div><h2 className="font-bold">Dnes živě</h2><p className="mt-1 text-xs text-slate-400">Kdo je právě v práci a kdo kdy končí</p></div>
+      <span className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-bold ${working ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-200" : "border-white/[0.08] bg-white/[0.03] text-slate-400"}`}>{working > 0 && <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />}{working ? `V práci: ${working}` : "Teď nikdo nepracuje"}</span>
+    </div>
+    <div className="space-y-3">
+      {rows.map(r => <div key={r.person.id} className="grid items-center gap-2 sm:grid-cols-[170px_1fr]">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Avatar person={r.person} size={30} />
+          <div className="min-w-0"><div className="truncate text-sm font-bold">{r.person.name}</div><div className={`truncate text-[11px] font-semibold ${r.active ? "text-emerald-300" : "text-slate-400"}`}>{r.status}</div></div>
+        </div>
+        <div className="relative h-9 overflow-hidden rounded-xl border border-white/[0.06] bg-black/25">
+          {[25, 50, 75].map(t => <div key={t} className="absolute inset-y-0 w-px bg-white/[0.07]" style={{ left: `${t}%` }} />)}
+          {r.absence && <div className="absolute inset-0 flex items-center justify-center text-[11px] font-bold" style={{ background: `${shiftInfo[r.absence.type].color}18`, color: shiftInfo[r.absence.type].color }}>{shiftInfo[r.absence.type].short}</div>}
+          {r.blocks.map(b => {
+            const left = pct(b.start.getTime()), width = Math.max(1, pct(b.end.getTime()) - left);
+            const done = b.end.getTime() <= nowMs;
+            return <div key={b.key} title={`${b.label} · ${clockLabel(b.start)}–${clockLabel(b.end)}`} className={`absolute inset-y-1 flex items-center justify-center overflow-hidden rounded-lg border px-1 ${done ? "opacity-45" : ""}`} style={{ left: `${left}%`, width: `${width}%`, borderColor: `${b.color}90`, background: `${b.color}${r.active?.key === b.key ? "45" : "26"}` }}>
+              {width >= 14 && <span className="truncate text-[10px] font-black text-white">{clockLabel(b.start)}–{clockLabel(b.end)}</span>}
+            </div>;
+          })}
+          <div className="absolute inset-y-0 w-0.5 bg-red-400 shadow-[0_0_8px_rgba(248,113,113,.8)]" style={{ left: `${nowPct}%` }} />
+        </div>
+      </div>)}
+      <div className="grid gap-2 sm:grid-cols-[170px_1fr]"><div className="hidden sm:block" /><div className="flex justify-between text-[10px] font-semibold tabular-nums text-slate-500"><span>0:00</span><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div></div>
+    </div>
+  </Card>;
+}
+
+// ---------- Nástěnka ----------
+type BoardPost = { id: string; authorId: string; body: string; at: string; reactions: { userId: string; emoji: string }[] };
+const BOARD_EMOJIS = ["👍", "❤️", "😂", "😮", "🎉", "☕"];
+const BOARD_MAX = 280;
+
+function BoardCard({ people, currentPerson }: { people: Person[]; currentPerson: Person | null }) {
+  const [posts, setPosts] = useState<BoardPost[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [problem, setProblem] = useState("");
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
+  const me = currentPerson?.authId ?? null;
+  const isAdmin = isAdminEmail(currentPerson?.email);
+  const byAuth = useMemo(() => new Map(people.filter(p => p.authId).map(p => [p.authId as string, p])), [people]);
+
+  const load = async () => {
+    const { data, error } = await supabase.from("board_posts").select("id,author_id,body,created_at,board_reactions(user_id,emoji)").order("created_at", { ascending: false }).limit(30);
+    if (error) {
+      console.error("Chyba při načítání nástěnky:", error);
+      const missing = error.code === "42P01" || error.code === "PGRST205";
+      setState(prev => missing ? "missing" : prev === "ready" ? prev : "error");
+      return;
+    }
+    setPosts((data ?? []).map((p: any) => ({ id: p.id, authorId: p.author_id, body: p.body, at: p.created_at, reactions: (p.board_reactions ?? []).map((r: any) => ({ userId: r.user_id, emoji: r.emoji })) })));
+    setState("ready");
+  };
+  useEffect(() => {
+    if (!me) return;
+    load();
+    const i = setInterval(load, 30000);
+    return () => clearInterval(i);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me]);
+
+  const send = async () => {
+    const body = text.trim();
+    if (!body || !me || sending) return;
+    setSending(true); setProblem("");
+    const { error } = await supabase.from("board_posts").insert({ author_id: me, body });
+    if (error) setProblem(`Vzkaz se nepodařilo přidat: ${error.message}`);
+    else { setText(""); await load(); }
+    setSending(false);
+  };
+  const toggle = async (post: BoardPost, emoji: string) => {
+    if (!me) return;
+    setPickerFor(null); setProblem("");
+    const mine = post.reactions.some(r => r.userId === me && r.emoji === emoji);
+    setPosts(prev => prev.map(p => p.id !== post.id ? p : { ...p, reactions: mine ? p.reactions.filter(r => !(r.userId === me && r.emoji === emoji)) : [...p.reactions, { userId: me, emoji }] }));
+    const { error } = mine
+      ? await supabase.from("board_reactions").delete().eq("post_id", post.id).eq("user_id", me).eq("emoji", emoji)
+      : await supabase.from("board_reactions").insert({ post_id: post.id, user_id: me, emoji });
+    if (error) { setProblem(`Reakci se nepodařilo uložit: ${error.message}`); load(); }
+  };
+  const remove = async (post: BoardPost) => {
+    if (!confirm("Opravdu smazat tento vzkaz?")) return;
+    const { error } = await supabase.from("board_posts").delete().eq("id", post.id);
+    if (error) { setProblem(`Vzkaz se nepodařilo smazat: ${error.message}`); return; }
+    setPosts(prev => prev.filter(p => p.id !== post.id));
+  };
+
+  return <Card className="relative flex min-w-0 flex-col overflow-hidden p-5 sm:p-6">
+    <h2 className="font-bold">Nástěnka</h2>
+    <p className="mt-1 text-xs text-slate-400">Krátké vzkazy pro celou partu</p>
+    {state === "missing"
+      ? <div className="mt-4"><Empty text="Nástěnka ještě není zapnutá v databázi." /></div>
+      : <>
+        <div className="mt-4 flex gap-2">
+          <input value={text} maxLength={BOARD_MAX} disabled={!me} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) send(); }} aria-label="Nový vzkaz na nástěnku" placeholder="Napiš něco partě…" className="min-w-0 flex-1 rounded-xl border border-white/[0.08] bg-black/20 px-4 py-3 text-sm outline-none focus:border-orange-300/45" />
+          <button type="button" onClick={send} disabled={sending || !text.trim() || !me} className="rounded-xl theme-primary px-4 text-xs font-bold text-white hover:brightness-110 disabled:opacity-40">{sending ? "Přidávám…" : "Přidat"}</button>
+        </div>
+        {text.length > BOARD_MAX - 60 && <div className="mt-1 text-right text-[10px] text-slate-400">{text.length}/{BOARD_MAX}</div>}
+        {problem && <div className="mt-2 text-xs text-red-300">{problem}</div>}
+        <div className="mt-4 max-h-[330px] space-y-2 overflow-y-auto pr-1">
+          {state === "loading" ? <div className="py-6 text-center text-sm text-slate-400">Načítám vzkazy…</div>
+            : state === "error" ? <Empty text="Nástěnku se teď nepodařilo načíst." />
+            : posts.length === 0 ? <Empty text="Zatím prázdno. Napiš první vzkaz." />
+            : posts.map(post => {
+              const author = byAuth.get(post.authorId);
+              const used = BOARD_EMOJIS.map(emoji => ({ emoji, who: post.reactions.filter(r => r.emoji === emoji) })).filter(x => x.who.length > 0);
+              return <div key={post.id} className="rounded-2xl border border-white/[0.06] bg-black/20 p-3">
+                <div className="flex items-center gap-2">
+                  {author && <Avatar person={author} size={26} />}
+                  <span className="truncate text-xs font-bold">{author?.name ?? "Neznámý"}</span>
+                  <span className="ml-auto shrink-0 text-[10px] text-slate-400">{whenLabel(post.at)}</span>
+                  {(post.authorId === me || isAdmin) && <button type="button" onClick={() => remove(post)} aria-label="Smazat vzkaz" title="Smazat vzkaz" className="rounded-lg px-1.5 text-sm text-slate-400 hover:text-red-400">×</button>}
+                </div>
+                <div className="mt-2 whitespace-pre-wrap break-words text-sm text-slate-200">{post.body}</div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                  {used.map(({ emoji, who }) => { const mine = who.some(r => r.userId === me); return <button type="button" key={emoji} aria-pressed={mine} title={who.map(r => byAuth.get(r.userId)?.name ?? "?").join(", ")} onClick={() => toggle(post, emoji)} className={`rounded-full border px-2.5 py-1 text-xs font-bold transition ${mine ? "theme-soft" : "border-white/[0.08] bg-white/[0.03] text-slate-300 hover:bg-white/[0.07]"}`}>{emoji} {who.length}</button>; })}
+                  {pickerFor === post.id
+                    ? BOARD_EMOJIS.filter(e => !used.some(u => u.emoji === e)).map(e => <button type="button" key={e} aria-label={`Reagovat ${e}`} onClick={() => toggle(post, e)} className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-1 text-sm hover:bg-white/[0.1]">{e}</button>)
+                    : used.length < BOARD_EMOJIS.length && <button type="button" onClick={() => setPickerFor(post.id)} className="rounded-full border border-dashed border-white/[0.14] px-2.5 py-1 text-[11px] font-semibold text-slate-400 hover:text-white">+ reakce</button>}
+                </div>
+              </div>;
+            })}
+        </div>
+      </>}
+  </Card>;
+}
+
+// ---------- Hledač společného volna ----------
+type FreeMode = "day" | "morning" | "afternoon" | "evening";
+const FREE_MODES: Record<FreeMode, { label: string; from: number; to: number; time: string }> = {
+  day: { label: "Celý den", from: 0, to: 24, time: "10:00" },
+  morning: { label: "Dopoledne 8–12", from: 8, to: 12, time: "09:00" },
+  afternoon: { label: "Odpoledne 12–18", from: 12, to: 18, time: "14:00" },
+  evening: { label: "Večer 18–23", from: 18, to: 23, time: "18:00" },
+};
+
+function FreeTimeFinder({ people, shifts, practice, onPlan, onClose }: { people: Person[]; shifts: Shift[]; practice: PracticeItem[]; onPlan: (date: string, time: string, ids: string[]) => void; onClose: () => void }) {
+  const [picked, setPicked] = useState<string[]>(() => people.map(p => p.id));
+  const [mode, setMode] = useState<FreeMode>("day");
+  const [weekendOnly, setWeekendOnly] = useState(false);
+  const today = isoToday();
+  const result = useMemo(() => {
+    const chosen = people.filter(p => picked.includes(p.id));
+    if (chosen.length === 0) return { sure: [] as string[], unsure: [] as { date: string; names: string[] }[] };
+    // Poslední zapsaný den každého člověka. Dál už nevíme, jestli má volno, nebo jen nemá rozpis.
+    const lastKnown = new Map<string, string>();
+    for (const s of shifts) { const d = s.endDate || s.date; if (d > (lastKnown.get(s.userId) ?? "")) lastKnown.set(s.userId, d); }
+    const cfg = FREE_MODES[mode];
+    const base = new Date(`${today}T00:00:00`);
+    const sure: string[] = [], unsure: { date: string; names: string[] }[] = [];
+    for (let i = 0; i < 60; i++) {
+      const day = addDays(base, i);
+      if (weekendOnly && day.getDay() !== 0 && day.getDay() !== 6) continue;
+      const iso = toLocalDate(day);
+      const from = new Date(day); from.setHours(cfg.from, 0, 0, 0);
+      const to = new Date(day); to.setHours(cfg.to, 0, 0, 0);
+      if (to.getTime() <= Date.now()) continue;
+      const blocked = chosen.some(p => busyBlocks(p, shifts, practice, from, to).length > 0 || shifts.some(s => s.userId === p.id && s.type === "sick" && iso >= s.date && iso <= (s.endDate || s.date)));
+      if (blocked) continue;
+      const names = chosen.filter(p => (lastKnown.get(p.id) ?? "") < iso).map(p => p.name);
+      if (names.length === 0) sure.push(iso); else unsure.push({ date: iso, names });
+    }
+    return { sure, unsure };
+  }, [people, picked, mode, weekendOnly, shifts, practice, today]);
+  const row = (date: string, names?: string[]) => <div key={date} className="flex items-center gap-3 rounded-2xl border border-white/[0.06] bg-black/20 p-3">
+    <div className="min-w-0 flex-1"><div className="text-sm font-bold">{dayHeading(date, today)}</div><div className="mt-0.5 text-[11px] text-slate-400">{dateCountdown(date, today)}{holidayOn(date) ? ` · ${holidayOn(date)!.emoji} ${holidayOn(date)!.name}` : ""}{names ? ` · rozpis chybí: ${names.join(", ")}` : ""}</div></div>
+    <button type="button" onClick={() => onPlan(date, FREE_MODES[mode].time, picked)} className="shrink-0 rounded-xl theme-primary px-3 py-2 text-xs font-bold text-white hover:brightness-110">Naplánovat</button>
+  </div>;
+  return <Card className="mb-8 p-5 sm:p-6">
+    <div className="flex items-start justify-between gap-3"><div><h2 className="font-bold">Kdy máme všichni volno?</h2><p className="mt-1 text-xs text-slate-400">Hledá 60 dní dopředu podle směn a praxe. Školní rozvrh nepočítá.</p></div><button type="button" onClick={onClose} className="rounded-xl border border-white/10 px-3 py-2 text-xs text-slate-300 hover:bg-white/5">Zavřít</button></div>
+    <div className="mt-4 flex flex-wrap gap-2">{people.map(p => { const on = picked.includes(p.id); return <button type="button" key={p.id} aria-pressed={on} onClick={() => setPicked(prev => on ? prev.filter(x => x !== p.id) : [...prev, p.id])} className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition ${on ? "text-white" : "border-white/[0.06] text-slate-400 opacity-60"}`} style={on ? { borderColor: `${p.color}80`, background: `${p.color}1c` } : undefined}><Avatar person={p} size={22} />{p.name}</button>; })}</div>
+    <div className="mt-3 flex flex-wrap gap-2">{(Object.keys(FREE_MODES) as FreeMode[]).map(m => <SmallToggle key={m} active={mode === m} onClick={() => setMode(m)}>{FREE_MODES[m].label}</SmallToggle>)}<SmallToggle active={weekendOnly} onClick={() => setWeekendOnly(v => !v)}>Jen víkendy</SmallToggle></div>
+    <div className="mt-5 grid gap-5 lg:grid-cols-2">
+      <div className="min-w-0"><div className="mb-2 text-xs font-bold text-emerald-300">Volno mají všichni</div><div className="space-y-2">{picked.length === 0 ? <Empty text="Vyber aspoň jednoho člověka." /> : result.sure.length === 0 ? <Empty text="V zapsaném rozpisu takový den není." /> : result.sure.slice(0, 6).map(d => row(d))}</div></div>
+      <div className="min-w-0"><div className="mb-2 text-xs font-bold text-amber-200">Možná – někdo ještě nemá zapsaný rozpis</div><div className="space-y-2">{result.unsure.length === 0 ? <Empty text="Nic nejistého." /> : result.unsure.slice(0, 6).map(u => row(u.date, u.names))}</div></div>
+    </div>
+  </Card>;
+}
+
+// ---------- Rok ve Směnovníku ----------
+// Vidět od 1. 12. do 31. 1.; v lednu ukazuje předchozí rok.
+function yearRecapVisible(d = new Date()) { return d.getMonth() === 11 || d.getMonth() === 0; }
+
+type YearStats = { person: Person; count: number; minutes: number; nights: number; mornings: number; afternoons: number; weekends: number; festive: number; rated: number; average: number | null; best: Shift | null; streak: number; topMonth: { month: number; minutes: number } | null; topType: { type: ShiftType; count: number } | null; buddy: { person: Person; count: number } | null; first: string | null };
+function yearStats(person: Person, people: Person[], shifts: Shift[], year: number): YearStats {
+  const nowMs = Date.now();
+  const done = shifts.filter(s => isWorkShift(s) && s.date.slice(0, 4) === String(year) && shiftEndAt(s).getTime() <= nowMs);
+  const mine = done.filter(s => s.userId === person.id).sort((a, b) => a.date.localeCompare(b.date));
+  const months = new Map<number, number>(), types = new Map<ShiftType, number>();
+  let minutes = 0, weekends = 0, festive = 0;
+  for (const s of mine) {
+    const worked = shiftWorkedMinutes(s, person), m = Number(s.date.slice(5, 7)) - 1, wd = new Date(`${s.date}T12:00:00`).getDay();
+    minutes += worked;
+    months.set(m, (months.get(m) ?? 0) + worked);
+    types.set(s.type, (types.get(s.type) ?? 0) + 1);
+    if (wd === 0 || wd === 6) weekends++;
+    if (holidayOn(s.date)) festive++;
+  }
+  let streak = 0, run = 0, prev = "";
+  for (const d of [...new Set(mine.map(s => s.date))]) { run = prev && daysBetween(prev, d) === 1 ? run + 1 : 1; streak = Math.max(streak, run); prev = d; }
+  const rated = mine.filter(s => s.rating !== null);
+  const best = [...rated].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || Number(Boolean(b.ratingReason)) - Number(Boolean(a.ratingReason)) || b.date.localeCompare(a.date))[0] ?? null;
+  const buddies = people.filter(p => p.id !== person.id).map(p => {
+    const theirs = done.filter(s => s.userId === p.id);
+    return { person: p, count: mine.filter(a => theirs.some(b => shiftStartAt(a) < shiftEndAt(b) && shiftStartAt(b) < shiftEndAt(a))).length };
+  }).sort((a, b) => b.count - a.count);
+  const tm = [...months].sort((a, b) => b[1] - a[1])[0], tt = [...types].sort((a, b) => b[1] - a[1])[0];
+  return {
+    person, count: mine.length, minutes, weekends, festive, streak, best,
+    nights: (types.get("night") ?? 0) + (types.get("midnight") ?? 0), mornings: types.get("morning") ?? 0, afternoons: types.get("afternoon") ?? 0,
+    rated: rated.length, average: rated.length ? rated.reduce((sum, s) => sum + (s.rating ?? 0), 0) / rated.length : null,
+    topMonth: tm ? { month: tm[0], minutes: tm[1] } : null, topType: tt ? { type: tt[0], count: tt[1] } : null,
+    buddy: buddies[0]?.count ? buddies[0] : null, first: mine[0]?.date ?? null,
+  };
+}
+
+// Každý dostane jiný titul. U titulu je vždy jeho vlastní číslo.
+function yearTitles(all: YearStats[]) {
+  const out = new Map<string, { emoji: string; title: string; why: string }>();
+  const cats: { emoji: string; title: string; value: (s: YearStats) => number; why: (s: YearStats) => string }[] = [
+    { emoji: "💪", title: "Dříč roku", value: s => s.minutes, why: s => `${formatWorkedMinutes(s.minutes)} v práci` },
+    { emoji: "🦉", title: "Noční sova", value: s => s.nights, why: s => czechCount(s.nights, "noční směna", "noční směny", "nočních směn") },
+    { emoji: "⚔️", title: "Víkendový válečník", value: s => s.weekends, why: s => czechCount(s.weekends, "víkendová směna", "víkendové směny", "víkendových směn") },
+    { emoji: "🐓", title: "Ranní ptáče", value: s => s.mornings, why: s => czechCount(s.mornings, "ranní směna", "ranní směny", "ranních směn") },
+    { emoji: "🧐", title: "Kritik směn", value: s => s.rated, why: s => czechCount(s.rated, "ohodnocená směna", "ohodnocené směny", "ohodnocených směn") },
+    { emoji: "🌇", title: "Odpolední jistota", value: s => s.afternoons, why: s => czechCount(s.afternoons, "odpolední směna", "odpolední směny", "odpoledních směn") },
+  ];
+  for (const c of cats) {
+    const top = all.filter(s => !out.has(s.person.id) && c.value(s) > 0).sort((a, b) => c.value(b) - c.value(a))[0];
+    if (top) out.set(top.person.id, { emoji: c.emoji, title: c.title, why: c.why(top) });
+  }
+  for (const s of all) if (!out.has(s.person.id)) out.set(s.person.id, s.count > 0 ? { emoji: "❤️", title: "Srdce party", why: czechCount(s.count, "směna", "směny", "směn") } : { emoji: "🌱", title: "Objev roku", why: "zatím bez odpracované směny" });
+  return out;
+}
+
+const YEAR_BACKGROUNDS = [
+  "radial-gradient(circle at 20% 10%,#2563eb 0%,transparent 55%),linear-gradient(160deg,#0b1530,#050914)",
+  "radial-gradient(circle at 85% 15%,#b45309 0%,transparent 55%),linear-gradient(160deg,#2a1204,#0c0502)",
+  "radial-gradient(circle at 15% 85%,#7c3aed 0%,transparent 55%),linear-gradient(160deg,#170a33,#07030f)",
+  "radial-gradient(circle at 80% 80%,#0f766e 0%,transparent 55%),linear-gradient(160deg,#04211f,#020c0b)",
+  "radial-gradient(circle at 25% 20%,#be123c 0%,transparent 55%),linear-gradient(160deg,#2b0611,#0d0205)",
+];
+
+function YearBanner({ onOpen }: { onOpen: () => void }) {
+  return <button type="button" onClick={onOpen} className="mb-8 flex w-full flex-wrap items-center gap-4 overflow-hidden rounded-3xl border border-white/15 p-5 text-left text-white transition hover:brightness-110 sm:p-6" style={{ background: "radial-gradient(circle at 10% 0%,#2563eb,transparent 45%),radial-gradient(circle at 90% 100%,#be123c,transparent 50%),linear-gradient(120deg,#111a3d,#2a0b2e)" }}>
+    <span className="text-5xl font-black leading-none tracking-tighter sm:text-6xl">{adventYear()}</span>
+    <span className="min-w-[180px] flex-1"><span className="block text-lg font-black">Tvůj rok ve Směnovníku</span><span className="mt-1 block text-sm text-white/80">Hodiny, nejlepší směna a titul pro každého z party</span></span>
+    <span className="rounded-xl bg-white px-5 py-3 text-xs font-black text-slate-900">Přehrát</span>
+  </button>;
+}
+
+function YearRecap({ people, shifts, currentPerson, animations, onClose }: { people: Person[]; shifts: Shift[]; currentPerson: Person | null; animations: boolean; onClose: () => void }) {
+  const year = adventYear();
+  const [personId, setPersonId] = useState(() => people.find(p => p.id === currentPerson?.id)?.id ?? people[0]?.id ?? "");
+  const [index, setIndex] = useState(0);
+  const all = useMemo(() => people.map(p => yearStats(p, people, shifts, year)), [people, shifts, year]);
+  const titles = useMemo(() => yearTitles(all), [all]);
+  const s = all.find(x => x.person.id === personId) ?? all[0];
+
+  const big = "mt-4 text-6xl font-black leading-none tracking-tighter sm:text-8xl";
+  const lead = "text-lg font-bold text-white/85 sm:text-xl";
+  const sub = "mx-auto mt-5 max-w-md text-base leading-7 text-white/80";
+  const slides: { key: string; node: ReactNode }[] = [];
+  if (s) {
+    const unfinished = new Date().getFullYear() === year;
+    slides.push({ key: "intro", node: <>
+      <div className={lead}>Směnovník</div><div className="mt-2 text-8xl font-black leading-none tracking-tighter sm:text-[160px]">{year}</div>
+      <p className={sub}>Čí rok si chceš přehrát?{unfinished ? " Počítají se směny odpracované do teď." : ""}</p>
+      <div className="relative z-20 mt-6 flex flex-wrap justify-center gap-2">{people.map(p => <button type="button" key={p.id} aria-pressed={p.id === personId} onClick={e => { e.stopPropagation(); setPersonId(p.id); }} className={`flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-4 text-sm font-bold transition ${p.id === personId ? "border-white bg-white text-slate-900" : "border-white/25 bg-black/20 text-white hover:bg-white/10"}`}><Avatar person={p} size={30} />{p.name}</button>)}</div>
+    </> });
+    if (s.count === 0) slides.push({ key: "none", node: <><div className="text-7xl">🌱</div><div className={`${big} sm:text-7xl`}>Začátek</div><p className={sub}>{s.person.name} zatím nemá v roce {year} žádnou odpracovanou směnu. Příští rok bude co počítat.</p></> });
+    else {
+      slides.push({ key: "hours", node: <><div className={lead}>{s.person.name} · odpracováno</div><div className={big}>{Math.round(s.minutes / 60).toLocaleString("cs-CZ")} h</div><p className={sub}>To je {czechCount(s.count, "směna", "směny", "směn")}, dohromady {(s.minutes / 1440).toLocaleString("cs-CZ", { maximumFractionDigits: 1 })} celých dní v kuse.{s.first ? ` Počítáno od ${formatDate(s.first)}.` : ""}</p></> });
+      slides.push({ key: "type", node: <><div className={lead}>Nejčastější směna</div>{s.topType && <><div className="mt-5 flex justify-center" style={{ color: shiftInfo[s.topType.type].color }}><Icon name={shiftInfo[s.topType.type].icon} size={76} /></div><div className={big}>{shiftInfo[s.topType.type].short}</div><p className={sub}>Zapsaná {s.topType.count}×.{s.weekends ? ` O víkendu ${czechCount(s.weekends, "směna", "směny", "směn")}.` : ""}{s.festive ? ` Ve svátek ${czechCount(s.festive, "směna", "směny", "směn")}.` : ""}</p></>}</> });
+      slides.push({ key: "month", node: <><div className={lead}>Nejnabitější měsíc</div><div className={big}>{s.topMonth ? CZ_MONTHS[s.topMonth.month] : "—"}</div><p className={sub}>{s.topMonth ? `${formatWorkedMinutes(s.topMonth.minutes)} za jediný měsíc. ` : ""}Nejdelší šňůra bez volna: {czechCount(s.streak, "den", "dny", "dní")}.</p></> });
+      if (s.best && s.average !== null) slides.push({ key: "best", node: <><div className={lead}>Nejlépe ohodnocená směna</div><div className="mt-5 text-5xl tracking-wider text-amber-300 sm:text-7xl" aria-label={`${s.best.rating} z 5`}>{"★".repeat(s.best.rating ?? 0)}{"☆".repeat(5 - (s.best.rating ?? 0))}</div><div className="mt-5 text-2xl font-black">{formatDate(s.best.date)}</div>{s.best.ratingReason && <p className="mx-auto mt-3 line-clamp-4 max-w-md text-lg font-semibold">„{s.best.ratingReason}“</p>}<p className={sub}>Průměr za rok: {s.average.toLocaleString("cs-CZ", { maximumFractionDigits: 1 })} z 5 ({s.rated}× hodnoceno).</p></> });
+      if (s.buddy) slides.push({ key: "buddy", node: <><div className={lead}>Nejčastěji v práci ve stejnou dobu</div><div className="mt-6 flex justify-center -space-x-4"><Avatar person={s.person} size={110} /><Avatar person={s.buddy.person} size={110} /></div><div className="mt-6 text-4xl font-black sm:text-6xl">{s.buddy.person.name}</div><p className={sub}>Směny se vám potkaly {s.buddy.count}×.</p></> });
+    }
+    slides.push({ key: "titles", node: <><div className="text-3xl font-black sm:text-5xl">Tituly roku {year}</div><div className="mx-auto mt-7 grid max-w-2xl gap-2.5 text-left sm:grid-cols-2">{all.map(x => { const t = titles.get(x.person.id)!; return <div key={x.person.id} className={`flex items-center gap-3 rounded-2xl border p-3 ${x.person.id === s.person.id ? "border-white/60 bg-white/15" : "border-white/15 bg-black/25"}`}><Avatar person={x.person} size={42} /><div className="min-w-0"><div className="truncate text-xs font-semibold text-white/80">{x.person.name}</div><div className="font-black">{t.emoji} {t.title}</div><div className="text-xs text-white/80">{t.why}</div></div></div>; })}</div></> });
+  }
+  const last = slides.length - 1;
+  const cur = Math.min(index, last);
+  const go = (d: number) => { if (d > 0 && cur >= last) onClose(); else setIndex(Math.max(0, cur + d)); };
+  const goRef = useRef(go); goRef.current = go;
+  const closeRef = useRef(onClose); closeRef.current = onClose;
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") closeRef.current(); else if (e.key === "ArrowRight") goRef.current(1); else if (e.key === "ArrowLeft") goRef.current(-1); };
+    const before = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", key);
+    return () => { document.body.style.overflow = before; window.removeEventListener("keydown", key); };
+  }, []);
+  if (!s || typeof document === "undefined") return null;
+  return createPortal(<div role="dialog" aria-modal="true" aria-label={`Rok ${year} ve Směnovníku`} className="fixed inset-0 flex flex-col text-white" style={{ position: "fixed", inset: 0, zIndex: 10000, background: YEAR_BACKGROUNDS[cur % YEAR_BACKGROUNDS.length] }}>
+    <div className="flex items-center gap-3 px-4 pt-[max(16px,env(safe-area-inset-top))] sm:px-8">
+      <div className="flex flex-1 gap-1.5">{slides.map((x, i) => <div key={x.key} className={`h-1 flex-1 rounded-full ${i <= cur ? "bg-white" : "bg-white/25"}`} />)}</div>
+      <button type="button" autoFocus onClick={onClose} className="rounded-xl border border-white/25 px-3 py-2 text-xs font-bold hover:bg-white/10">Zavřít</button>
+    </div>
+    <div className="flex min-h-0 flex-1 overflow-y-auto px-5 py-8"><div key={`${slides[cur].key}-${personId}`} className={`m-auto w-full max-w-3xl text-center ${animations ? "ny-pop" : ""}`}>{slides[cur].node}</div></div>
+    <div className="flex items-center justify-between gap-3 px-4 pb-[max(20px,env(safe-area-inset-bottom))] sm:px-8">
+      <button type="button" onClick={() => go(-1)} disabled={cur === 0} className="rounded-xl border border-white/25 px-5 py-3 text-sm font-bold hover:bg-white/10 disabled:opacity-30">Zpět</button>
+      <button type="button" onClick={() => go(1)} className="rounded-xl bg-white px-7 py-3 text-sm font-black text-slate-900 hover:bg-white/90">{cur === last ? "Hotovo" : "Další"}</button>
+    </div>
+  </div>, document.body);
 }
