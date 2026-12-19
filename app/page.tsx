@@ -237,6 +237,7 @@ const loginUsers = [
   { name: "Matýsek", email: "matejuher15@gmail.com", color: "#6f8f72", avatar: "M" },
   { name: "Kuba", email: "jakub.proch145@seznam.cz", color: "#b84a3a", avatar: "K" },
   { name: "Cukr mamča", email: "lucieannapilarova97@gmail.com", color: "#facc15", avatar: "L" },
+  { name: "Anička", email: "novak.annamarie@seznam.cz", color: "#a78bfa", avatar: "A" },
   { name: "Admin", email: ADMIN_EMAILS[0], color: "#64748b", avatar: "A" },
 ] as const;
 
@@ -1724,7 +1725,7 @@ function LoginScreen({ selected, setSelected, password, setPassword, error, load
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Kdo jsi?</h1>
         <p className="mt-2 text-sm text-stone-500">Vyber svůj účet a přihlas se</p>
       </div>
-      {!selected ? <><div className="flex flex-wrap justify-center gap-3">{loginUsers.filter(u=>!isAdminEmail(u.email)).map((u,index)=><button key={u.email} onClick={()=>setSelected(u)} className={`group relative w-[calc(50%-6px)] overflow-hidden rounded-3xl sm:w-[calc(33.333%-8px)] xl:w-[calc(20%-10px)] border p-5 text-left shadow-[0_18px_45px_rgba(0,0,0,.18)] transition duration-300 hover:-translate-y-1 ${ui.userCard}`}>
+      {!selected ? <><div className="flex flex-wrap justify-center gap-3">{loginUsers.filter(u=>!isAdminEmail(u.email)).map((u,index)=><button key={u.email} onClick={()=>setSelected(u)} className={`group relative w-[calc(50%-6px)] overflow-hidden rounded-3xl sm:w-[calc(33.333%-8px)] border p-5 text-left shadow-[0_18px_45px_rgba(0,0,0,.18)] transition duration-300 hover:-translate-y-1 ${ui.userCard}`}>
         <div className="pointer-events-none absolute -right-8 -top-8 text-5xl opacity-0 transition group-hover:opacity-[0.07]">{index%2?ui.e1:ui.e2}</div>
         <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/[0.08] font-black text-white shadow-[0_10px_24px_rgba(0,0,0,.22)]" style={{background:`linear-gradient(145deg,${u.color}dd,${u.color}88)`}}>{u.avatar}</div>
         <div className="font-bold text-stone-100">{u.name}</div>
@@ -1823,6 +1824,16 @@ function dailyBoost(person: Person | null) {
       "Malé radosti, jako dobrá káva nebo klidná chvíle, dělají z obyčejného dne ten hezký.",
       "Věř si, protože nikdo tě nezná líp než ty sama.",
     ],
+    "Anička": [
+      "Nemusíš mít hotový celý plán, stačí vědět, jaký bude další krok.",
+      "Každý pokus tě něco naučí, i ten, který nevyjde.",
+      "Jsi šikovnější, než si v těžkých dnech připouštíš.",
+      "Dobré věci potřebují čas, tak ho dopřej i sobě.",
+      "Zeptat se není slabost, je to nejrychlejší cesta dál.",
+      "Odpočinek k dobré práci patří stejně jako snaha.",
+      "Co dnes děláš poprvé, budeš za měsíc dělat s jistotou.",
+      "Buď na sebe tak hodná, jako jsi na ostatní.",
+    ],
   };
 
   const fallback = [
@@ -1842,13 +1853,14 @@ function dailyBoost(person: Person | null) {
   return personQuotes[(day - 1) % personQuotes.length];
 }
 
-// Emoji u jména na Přehledu. Anička zatím nemá skutečný e-mail, proto se hledá podle jména.
+// Emoji u jména na Přehledu (podle e-mailu, záložně podle jména).
 const PERSON_EMOJI_BY_EMAIL: Record<string, string> = {
   "matejuher15@gmail.com": "🚋",
   "08matytibi3115@gmail.com": "🥐",
   "jakub.proch145@seznam.cz": "🍔",
   "lucieannapilarova97@gmail.com": "🍆🍑",
   "dkudlata9@gmail.com": "🍽️",
+  "novak.annamarie@seznam.cz": "🧪",
 };
 const PERSON_EMOJI_BY_NAME: Record<string, string> = { "anička": "🧪" };
 function personEmoji(person: Person) {
@@ -2797,7 +2809,7 @@ function UpdateIntroModal({onDone}:{onDone:()=>void}){return <Modal onClose={()=
 
 // Pixelová zvířátka, která občas přeběhnou (nebo přeletí) po obrazovce – každý člen má svoje.
 // Mřížky „kostiček“; písmena odkazují do palety daného zvířete. Všechna zvířata hledí doprava (při chůzi doleva se zrcadlí).
-type PixelAnimalKey = "cat_orange" | "cat_black" | "dog_black" | "dog_brown" | "parrot";
+type PixelAnimalKey = "cat_orange" | "cat_black" | "cat_grey" | "dog_black" | "dog_brown" | "parrot";
 type PixelAnimal = {
   colors: Record<string, string>;
   fly: boolean;
@@ -3007,6 +3019,7 @@ const BIRD_WINTER_SIT = [
 const PIXEL_ANIMALS: Record<PixelAnimalKey, PixelAnimal> = {
   cat_orange: { colors: {"W": "#fffaf2", "O": "#e8923a", "o": "#c9712a", "B": "#1e2a44", "S": "#c9ced6", "E": "#2b1b10", "P": "#f4a6b0"}, fly: false, body: CAT_BODY, legsA: CAT_LEGS_A, legsB: CAT_LEGS_B, eyeColor: "#2b1b10", sit: CAT_SIT, sitEyes: [[4, 4], [9, 4]], winterBody: CAT_WINTER, winterSit: CAT_WINTER_SIT },
   cat_black: { colors: {"W": "#2a2a31", "O": "#17171c", "o": "#222228", "B": "#b8344a", "S": "#e6c14a", "E": "#f2d03b", "P": "#7a4a58"}, fly: false, body: CAT_BODY, legsA: CAT_LEGS_A, legsB: CAT_LEGS_B, eyeColor: "#f2d03b", sit: CAT_SIT, sitEyes: [[4, 4], [9, 4]], winterBody: CAT_WINTER, winterSit: CAT_WINTER_SIT },
+  cat_grey: { colors: {"W": "#f4f6fa", "O": "#8d97a8", "o": "#6d7788", "B": "#8b5cf6", "S": "#e6c14a", "E": "#1f2a3a", "P": "#f4a6b0"}, fly: false, body: CAT_BODY, legsA: CAT_LEGS_A, legsB: CAT_LEGS_B, eyeColor: "#1f2a3a", sit: CAT_SIT, sitEyes: [[4, 4], [9, 4]], winterBody: CAT_WINTER, winterSit: CAT_WINTER_SIT },
   dog_black: { colors: {"D": "#1e1b1f", "b": "#b98a55", "M": "#b98a55", "N": "#0b0b0b", "C": "#c0392b", "W": "#efe8dc", "E": "#f1e4c8"}, fly: false, body: DOG_BODY, bodyEyes: [[18, 3], [21, 3]], legsA: DOG_LEGS_A, legsB: DOG_LEGS_B, eyeColor: "#f1e4c8", sit: DOG_SIT, sitEyes: [[5, 3], [8, 3]], winterBody: DOG_WINTER, winterSit: DOG_WINTER_SIT },
   dog_brown: { colors: {"D": "#8a5a3c", "b": "#6e452b", "M": "#a8714c", "N": "#2a1a12", "C": "#d6e23a", "W": "#8a5a3c", "E": "#1a0f08"}, fly: false, body: DOG_BODY, bodyEyes: [[18, 3], [21, 3]], legsA: DOG_LEGS_A, legsB: DOG_LEGS_B, eyeColor: "#1a0f08", sit: DOG_SIT, sitEyes: [[5, 3], [8, 3]], winterBody: DOG_WINTER, winterSit: DOG_WINTER_SIT },
   parrot: { colors: {"R": "#d4202c", "r": "#a8141f", "B": "#2f56c9", "b": "#6d94ee", "K": "#ece6d8", "F": "#a89f93", "E": "#14110f"}, fly: true, body: BIRD_BODY, bodyEyes: [[17, 5]], wingUp: BIRD_WING_UP, wingDown: BIRD_WING_DOWN, eyeColor: "#14110f", sit: BIRD_SIT, sitEyes: [[4, 3], [9, 3]], winterBody: BIRD_WINTER, winterSit: BIRD_WINTER_SIT },
@@ -3019,6 +3032,7 @@ const PIXEL_ANIMAL_BY_EMAIL: Record<string, PixelAnimalKey> = {
   "dkudlata9@gmail.com": "dog_black",
   "08matytibi3115@gmail.com": "dog_brown",
   "matejuher15@gmail.com": "parrot",
+  "novak.annamarie@seznam.cz": "cat_grey",
 };
 function pixelAnimalFor(email?: string | null): PixelAnimalKey {
   return PIXEL_ANIMAL_BY_EMAIL[(email || "").toLowerCase()] ?? "cat_orange";
