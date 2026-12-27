@@ -63,7 +63,7 @@ const APP_ACCENT = "#9a4f2c";
 const APP_ACCENT_SECONDARY = "#c47a45";
 const AUTUMN_ACCENT = "#ff7a00";
 const AUTUMN_ACCENT_SECONDARY = "#ffd21f";
-const APP_VERSION = "2.5";
+const APP_VERSION = "2.6";
 const DAVID_AUTH_ID = "0989a80c-eaec-425b-a9e9-6ff0173c678d";
 const TRAM_REVIEW_EMAILS = new Set(["matejuher15@gmail.com"]);
 // ADMIN účet. ZMĚŇ na skutečný e-mail admina (stejný jako v admin-setup.sql a v Supabase Authentication).
@@ -151,6 +151,15 @@ const UPDATE_ITEMS_25 = [
   "Tibík ukončil studium, jeho rozvrh proto z Přehledu zmizel.",
 ] as const;
 
+const UPDATE_ITEMS_26 = [
+  "Na Přehledu běží odpočet do půlnoci na dny, hodiny, minuty a sekundy.",
+  "Od 27. 12. do 1. 1. se zimní vzhled převlékne do půlnoční modré a zlaté s jemným jiskřením.",
+  "Nová karta Silvestr spolu: kdo na Silvestra a na Nový rok pracuje, do kolika a odkdy můžete být všichni spolu.",
+  "Novoroční předsevzetí: napiš si svoje a podívej se, co si dali ostatní. Karta zůstane do konce ledna.",
+  "O půlnoci se k ohňostroji přidají konfety. Na Nový rok si oslavu pustíš znovu tlačítkem.",
+  "Silvestr a Nový rok jsou v kalendáři směn zvýrazněné zlatě.",
+] as const;
+
 // Doplňková česká jména, která základní svátkové API nevrací.
 const EXTRA_CZECH_NAME_DAYS: Record<string, string[]> = {
   "09-03": ["Bronislava"],
@@ -172,6 +181,25 @@ function isFestiveSeason(d = new Date()) {
   const m = d.getMonth();
   return m === 11 || (m === 0 && d.getDate() <= 6);
 }
+
+// Silvestrovské období: 27. 12. – 1. 1. (samo se zapne i vypne)
+function silvestrSeason(d = new Date()) {
+  const m = d.getMonth(), day = d.getDate();
+  return (m === 11 && day >= 27) || (m === 0 && day === 1);
+}
+// Předsevzetí zůstávají vidět do konce ledna
+function resolutionsVisible(d = new Date()) { return d.getMonth() === 0 || silvestrSeason(d); }
+// Rok, do kterého se odpočítává (v lednu už ten aktuální)
+function newYearNumber(d = new Date()) { return d.getMonth() === 0 ? d.getFullYear() : d.getFullYear() + 1; }
+function isNewYearDate(iso: string) { return iso.endsWith("-12-31") || iso.endsWith("-01-01"); }
+const SILVESTR_COLORS = { c1: "#e9b949", c2: "#fff0bf" };
+const SILVESTR_BACKGROUND = {
+  backgroundColor: "#050818",
+  backgroundImage: `radial-gradient(circle at 12% 6%, rgba(233,185,73,.13), transparent 28%),
+    radial-gradient(circle at 88% 8%, rgba(70,90,200,.18), transparent 30%),
+    radial-gradient(circle at 60% 85%, rgba(233,185,73,.07), transparent 38%),
+    linear-gradient(160deg,#060a1e 0%,#0a1030 35%,#0d1438 58%,#070b20 82%,#040614 100%)`,
+};
 
 // Dvojice sezónních ikonek [hlavní, vedlejší]
 function seasonIcons(mode: ThemeMode): [string, string] {
@@ -1394,13 +1422,15 @@ export default function Home() {
   if (authLoading) return <CenterMessage icon="calendar" text="Kontroluji přihlášení…" />;
   if (!session) return <LoginScreen selected={selectedLoginUser} setSelected={setSelectedLoginUser} password={loginPassword} setPassword={setLoginPassword} error={loginError} loading={loginLoading} onLogin={login} />;
 
-  const tc = THEME_COLORS[themeMode];
+  // Silvestrovský kabát platí jen pro motiv „Automaticky“. Kdo má ručně zvolený jiný motiv, tomu zůstane.
+  const silvestr = themePref === "auto" && themeMode === "winter" && silvestrSeason();
+  const tc = silvestr ? SILVESTR_COLORS : THEME_COLORS[themeMode];
   const activeThemeColor = themeMode === "classic" ? themeColor : tc.c1;
-  const bg = themeBackground(themeMode, themeColor, themeColor2);
+  const bg = silvestr ? SILVESTR_BACKGROUND : themeBackground(themeMode, themeColor, themeColor2);
   const activeThemeColor2 = themeMode === "classic" ? themeColor2 : tc.c2;
 
   return <InboxCtx.Provider value={inboxCtx}><ThemeModeCtx.Provider value={themeMode}><main
-    className={`min-h-screen text-white ${themeMode === "classic" ? "classic-theme" : "autumn-theme"} ${themeMode === "halloween" ? "halloween-theme" : ""} ${themeMode === "winter" ? "winter-theme" : ""}`}
+    className={`min-h-screen text-white ${themeMode === "classic" ? "classic-theme" : "autumn-theme"} ${themeMode === "halloween" ? "halloween-theme" : ""} ${themeMode === "winter" ? "winter-theme" : ""} ${silvestr ? "silvestr-theme" : ""}`}
     style={{
       "--theme": activeThemeColor,
       "--theme2": activeThemeColor2,
@@ -1646,11 +1676,40 @@ export default function Home() {
 .winter-theme [class~="bg-[#8a684d]/[0.08]"]{background-color:rgba(90,150,220,.10)!important}
 .winter-theme [class~="ring-[#16100b]"]{--tw-ring-color:#0a1424!important}
 
+/* ===== Silvestr (27. 12. – 1. 1.) ===== */
+@keyframes silvestrTwinkle { 0%,100% { opacity: .08; transform: scale(.6); } 50% { opacity: .85; transform: scale(1); } }
+.silvestr-spark { position: absolute; border-radius: 9999px; background: #ffe6a0; box-shadow: 0 0 8px 1px rgba(255,214,110,.7); opacity: .3; }
+.silvestr-spark-on { animation: silvestrTwinkle ease-in-out infinite; }
+@keyframes confettiFall { 0% { transform: translate3d(0,-8vh,0) rotate(0deg); } 100% { transform: translate3d(var(--cx,20px),108vh,0) rotate(900deg); } }
+.confetti-piece { position: absolute; top: 0; border-radius: 2px; transform: translate3d(0,-8vh,0); animation: confettiFall linear infinite; }
+@media (prefers-reduced-motion: reduce) { .silvestr-spark-on { animation: none !important; } .confetti-piece { display: none; } }
+.winter-theme.autumn-theme.silvestr-theme::before { background: radial-gradient(circle at 18% -6%,rgba(233,185,73,.13),transparent 34%), radial-gradient(circle at 82% 4%,rgba(90,110,230,.12),transparent 30%), linear-gradient(180deg,rgba(255,235,180,.02) 0%,rgba(0,0,0,.08) 48%,rgba(0,0,0,.28) 100%); }
+.winter-theme.autumn-theme.silvestr-theme .theme-primary { background: linear-gradient(135deg,#d9a02c 0%,#f0c95f 55%,#fff0bf 100%) !important; color:#1a1404 !important; text-shadow: none; box-shadow: 0 10px 30px rgba(233,185,73,.22) !important; }
+.winter-theme.autumn-theme.silvestr-theme .theme-soft { background: linear-gradient(135deg,rgba(233,185,73,.18),rgba(255,240,191,.05)) !important; color:#ffe7a8 !important; border-color:rgba(233,185,73,.42) !important; }
+.winter-theme.autumn-theme.silvestr-theme .theme-text { color:#f5cf73 !important; }
+.winter-theme.autumn-theme.silvestr-theme .theme-border { border-color:rgba(233,185,73,.36) !important; }
+.winter-theme.autumn-theme.silvestr-theme .app-sidebar { background: linear-gradient(180deg,rgba(11,17,48,.97),rgba(5,8,24,.98)) !important; border-right-color:rgba(233,185,73,.20) !important; }
+.winter-theme.autumn-theme.silvestr-theme .app-card, .winter-theme.autumn-theme.silvestr-theme .person-card { background: radial-gradient(circle at 90% 0%,rgba(233,185,73,.09),transparent 38%), linear-gradient(145deg,rgba(17,24,60,.96),rgba(8,11,30,.96)) !important; }
+.winter-theme.autumn-theme.silvestr-theme .app-card { border-color:rgba(233,185,73,.18) !important; }
+.winter-theme.autumn-theme.silvestr-theme .app-modal { background: radial-gradient(circle at 90% 0%,rgba(233,185,73,.13),transparent 30%), linear-gradient(145deg,#141b44,#080b1e) !important; border-color:rgba(233,185,73,.26) !important; }
+.winter-theme.autumn-theme.silvestr-theme .october-calendar { background: radial-gradient(circle at 12% 8%,rgba(233,185,73,.10),transparent 24%), linear-gradient(160deg,rgba(17,24,60,.98),rgba(8,11,30,.98)) !important; border-color:rgba(233,185,73,.28) !important; }
+.winter-theme.autumn-theme.silvestr-theme .october-calendar .calendar-head { background:linear-gradient(90deg,rgba(233,185,73,.16),rgba(255,240,191,.05),rgba(60,80,190,.16)) !important; }
+.winter-theme.autumn-theme.silvestr-theme .autumn-neon-title { color:#ffe7a8; text-shadow:0 0 22px rgba(233,185,73,.35); }
+.winter-theme.autumn-theme.silvestr-theme input, .winter-theme.autumn-theme.silvestr-theme textarea { caret-color:#f0c95f; }
+.winter-theme.autumn-theme.silvestr-theme input:focus, .winter-theme.autumn-theme.silvestr-theme textarea:focus { border-color:rgba(233,185,73,.55) !important; box-shadow:0 0 0 3px rgba(233,185,73,.12) !important; }
+.winter-theme.silvestr-theme [class~="text-orange-100"], .winter-theme.silvestr-theme [class~="text-orange-200"] { color:#ffe7a8 !important; }
+.winter-theme.silvestr-theme [class~="text-orange-200/65"], .winter-theme.silvestr-theme [class~="text-orange-200/70"], .winter-theme.silvestr-theme [class~="text-orange-200/80"], .winter-theme.silvestr-theme [class~="text-orange-300"], .winter-theme.silvestr-theme [class~="text-orange-300/60"], .winter-theme.silvestr-theme [class~="text-orange-300/65"], .winter-theme.silvestr-theme [class~="text-orange-300/70"], .winter-theme.silvestr-theme [class~="text-orange-300/80"] { color:#e8c573 !important; }
+.winter-theme.silvestr-theme [class~="bg-orange-400"], .winter-theme.silvestr-theme [class~="bg-orange-500"] { background-color:#e9b949 !important; }
+.winter-theme.silvestr-theme [class~="border-orange-300/10"], .winter-theme.silvestr-theme [class~="border-orange-300/15"], .winter-theme.silvestr-theme [class~="border-orange-300/20"], .winter-theme.silvestr-theme [class~="border-orange-300/25"], .winter-theme.silvestr-theme [class~="border-orange-300/30"], .winter-theme.silvestr-theme [class~="border-orange-300/40"], .winter-theme.silvestr-theme [class~="border-orange-400/20"] { border-color:rgba(233,185,73,.26) !important; }
+.winter-theme.silvestr-theme [class~="bg-orange-300/10"], .winter-theme.silvestr-theme [class~="bg-orange-300/[0.035]"], .winter-theme.silvestr-theme [class~="bg-orange-300/[0.04]"], .winter-theme.silvestr-theme [class~="bg-orange-300/[0.06]"], .winter-theme.silvestr-theme [class~="bg-orange-400/10"], .winter-theme.silvestr-theme [class~="bg-orange-400/15"], .winter-theme.silvestr-theme [class~="bg-orange-400/20"], .winter-theme.silvestr-theme [class~="bg-orange-400/[0.04]"], .winter-theme.silvestr-theme [class~="bg-orange-400/[0.06]"], .winter-theme.silvestr-theme [class~="bg-orange-400/[0.07]"], .winter-theme.silvestr-theme [class~="bg-orange-500/10"] { background-color:rgba(233,185,73,.08) !important; }
+.winter-theme.silvestr-theme [class~="from-orange-400/45"] { background-image: linear-gradient(to right,rgba(233,185,73,.45),rgba(255,240,191,.14),transparent) !important; }
+
 
     `}</style>
     {themeMode === "autumn" && <AutumnDecor animations={animationsEnabled} />}
     {themeMode === "halloween" && <HalloweenDecor animations={animationsEnabled} />}
     {themeMode === "winter" && <WinterDecor animations={animationsEnabled} density={snowLevel} />}
+    {silvestr && <SilvestrDecor animations={animationsEnabled} />}
     <div className="flex min-h-screen">
       <Sidebar activePage={activePage} setActivePage={setActivePage} currentPerson={currentPerson} onLogout={logout} adventBadge={todaysDoorWaiting(adventOpened)} />
       <section className="w-full lg:ml-[252px]">
@@ -1936,10 +1995,10 @@ function Overview({ people, shifts, currentPerson, events, nameDay, openAddShift
     }
     return null;
   },[people.length,shifts,today]);
-  return <div><PageHeader eyebrow="SMĚNOVNÍK" title="Přehled" description="Všechno důležité na jednom místě." action={<div className="w-full rounded-2xl border border-orange-400/20 bg-black/20 px-5 py-3.5 backdrop-blur-sm sm:w-auto sm:min-w-[340px] xl:min-w-[390px]"><div className="text-[9px] font-bold uppercase tracking-[.18em] text-orange-300/70">Dnešní povzbuzení</div><div className="mt-1.5 text-sm font-semibold text-slate-200">{dailyBoost(currentPerson)}</div></div>}/>{yearRecapVisible()&&people.length>0&&<YearBanner onOpen={()=>setShowYear(true)}/>}{showYear&&<YearRecap people={people} shifts={shifts} currentPerson={currentPerson} animations={animations} onClose={()=>setShowYear(false)}/>}<AutumnSectionTitle text="Podzimní přehled"/>
+  return <div><PageHeader eyebrow="SMĚNOVNÍK" title="Přehled" description="Všechno důležité na jednom místě." action={<div className="w-full rounded-2xl border border-orange-400/20 bg-black/20 px-5 py-3.5 backdrop-blur-sm sm:w-auto sm:min-w-[340px] xl:min-w-[390px]"><div className="text-[9px] font-bold uppercase tracking-[.18em] text-orange-300/70">Dnešní povzbuzení</div><div className="mt-1.5 text-sm font-semibold text-slate-200">{dailyBoost(currentPerson)}</div></div>}/>{silvestrSeason()&&<SilvestrBanner/>}{yearRecapVisible()&&people.length>0&&<YearBanner onOpen={()=>setShowYear(true)}/>}{showYear&&<YearRecap people={people} shifts={shifts} currentPerson={currentPerson} animations={animations} onClose={()=>setShowYear(false)}/>}<AutumnSectionTitle text="Podzimní přehled"/>
     <section className="mb-8 flex flex-wrap justify-center gap-3">{people.map(p=>{const todayShifts=todayShiftsByUser.get(p.id)??[];return <div key={p.id} role="button" tabIndex={0} aria-label={`Otevřít informace o směnách: ${p.name}`} onClick={()=>setDetailPerson(p)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setDetailPerson(p);}}} className="person-card group relative flex w-full sm:w-[calc(50%-6px)] lg:w-[calc(33.333%-8px)] xl:w-[calc(25%-9px)] cursor-pointer flex-col overflow-hidden rounded-3xl border bg-[linear-gradient(145deg,rgba(31,24,19,.96),rgba(14,12,10,.94))] p-5 text-left transition hover:-translate-y-1 hover:bg-white/[0.03] focus:outline-none focus:ring-2 focus:ring-orange-400/60" style={{borderColor:`${p.color}38`}}><div className="autumn-only season-title pointer-events-none absolute right-3 top-2 text-2xl opacity-20">{seasonB}</div><div className="relative flex items-center gap-4"><Avatar person={p} size={54}/><div className="min-w-0 flex-1"><div className="text-[15px] font-black">{p.name}{personEmoji(p)&&<span className="ml-2 whitespace-nowrap text-lg">{personEmoji(p)}</span>}</div></div></div><div className="relative mt-5 flex-1 rounded-2xl border border-white/[0.05] bg-black/20 p-4">{todayShifts.length>0?<div className="space-y-2">{todayShifts.map(s=><div key={s.id} className="rounded-xl border px-3 py-2" style={{borderColor:`${shiftInfo[s.type].color}38`,background:`${shiftInfo[s.type].color}0d`}}><div className="flex items-center gap-2 text-sm font-semibold" style={{color:shiftInfo[s.type].color}}><Icon name={shiftInfo[s.type].icon} size={16}/>{shiftInfo[s.type].short}</div><div className="mt-1 text-base font-black">{shiftTimeLabel(s)}</div></div>)}</div>:<div className="text-sm font-semibold text-slate-300">Dnes nemá směnu</div>}</div><div className="relative mt-3 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[.12em] text-slate-600 transition group-hover:text-orange-300"><span>Detail</span><Icon name="right" size={14}/></div></div>})}</section>
     <section className="mb-8 grid gap-5 xl:grid-cols-[1.6fr_1fr]"><TodayTimeline people={people} shifts={shifts} practice={practice} nowMs={nowValue}/><BoardCard people={allPeople} currentPerson={currentPerson}/></section>
-    <section className="mb-8 grid gap-5 lg:grid-cols-2 2xl:grid-cols-3"><WeatherCard/>{adventCountdownVisible()&&<AdventCountdownCard opened={adventOpened} onOpen={onOpenAdvent} animations={animations}/>}{christmasShiftsVisible()&&<ChristmasShiftsCard people={people} shifts={shifts}/>}</section>
+    <section className={`mb-8 grid gap-5 lg:grid-cols-2 ${silvestrSeason()?"xl:grid-cols-3":"2xl:grid-cols-3"}`}><WeatherCard/>{adventCountdownVisible()&&<AdventCountdownCard opened={adventOpened} onOpen={onOpenAdvent} animations={animations}/>}{silvestrSeason()?<SilvestrShiftsCard people={people} shifts={shifts} practice={practice}/>:christmasShiftsVisible()&&<ChristmasShiftsCard people={people} shifts={shifts}/>}{resolutionsVisible()&&<ResolutionsCard people={allPeople} currentPerson={currentPerson}/>}</section>
     <section className="mb-8 grid gap-5 xl:grid-cols-[1.75fr_.95fr]"><Card className="p-5 sm:p-6"><div className="mb-5 flex items-center justify-between"><div><h2 className="font-bold">Nejbližší směny</h2><p className="mt-1 text-xs text-slate-400">Seřazené podle toho, komu začíná směna nejdřív</p></div><button onClick={()=>openAddShift()} className="flex items-center gap-2 rounded-xl theme-primary px-3 py-2 text-xs font-bold text-white"><Icon name="plus" size={15}/>Přidat</button></div><div className="space-y-2">{upcoming.length===0?<Empty text="Zatím nejsou žádné směny."/>:upcomingGroups.map(group=><div key={group.key} className="space-y-2"><div className="px-1 pt-2 text-[11px] font-black uppercase tracking-[.14em] text-orange-300/80">{dayHeading(group.key,today)}</div>{group.items.map(s=>{const p=peopleById.get(s.userId);if(!p)return null;return <div key={s.id} className="flex items-center gap-3 rounded-2xl bg-black/20 p-3"><Avatar person={p} size={38}/><div className="flex-1"><div className="text-sm font-semibold">{p.name}</div><div className="mt-1 text-xs font-extrabold theme-text">{shiftCountdown(s,clock)}</div></div><div className="text-right"><div className="flex items-center justify-end gap-1 text-xs font-semibold" style={{color:shiftInfo[s.type].color}}><Icon name={shiftInfo[s.type].icon} size={13}/>{shiftInfo[s.type].short}</div><div className="mt-1 text-xs text-slate-400">{shiftTimeLabel(s)}</div></div></div>})}</div>)}</div></Card><Card className="relative overflow-hidden p-6"><div className="pointer-events-none absolute -right-3 -top-4 text-6xl opacity-10">{seasonA}</div><h2 className="font-bold">Informace</h2><p className="mt-1 text-xs text-slate-400">Dnešní rychlý přehled</p><div className="relative mx-auto mt-6 grid max-w-[390px] grid-cols-2 gap-3"><InfoBubble label="Směn tento měsíc" value={String(monthShiftCount)} icon="calendar"/><InfoBubble label="Směn dnes" value={String(todayShiftCount)} icon="clock"/><div className="col-span-2 mx-auto -my-1 flex h-28 w-28 flex-col items-center justify-center rounded-full border border-orange-300/25 bg-orange-500/10 text-center shadow-[0_0_45px_rgba(249,115,22,.12)]"><div className="text-2xl">{hwO?"🎃":seasonMode==="winter"?(isFestiveSeason()?"🎄":"❄️"):"🍂"}</div><div className="mt-1 text-sm font-black capitalize text-orange-200">{dateInfo.weekday}</div><div className="text-xs font-semibold text-orange-300/70">{dateInfo.date}</div></div><InfoBubble label="Událostí dnes" value={String(todayEventCount)} icon="event"/><InfoBubble label="Dnešní svátek" value={nameDay||"Načítám…"} icon="users" small/><div className="col-span-2"><InfoBubble label="Příští společné volno" icon="calendar" small value={commonFreeDay?dayHeading(commonFreeDay,today):"Zatím žádné v rozpisu"}/></div><div className="col-span-2"><InfoBubble label="Nejbližší událost" icon="event" small value={nextEvent?<><div className="truncate">{nextEvent.title}</div><div className="mt-1 text-xs font-semibold text-orange-200/80">{dateCountdown(nextEvent.date,today)} · {formatDate(nextEvent.date)}{nextEvent.time?` · ${nextEvent.time}`:""}</div></>:"Žádná naplánovaná"}/></div><div className="col-span-2"><InfoBubble label="Nejbližší narozeniny" icon="users" small value={nextBirthday?<><div className="truncate">🎂 {nextBirthday.person.name}</div><div className="mt-1 text-xs font-semibold text-orange-200/80">{dateCountdown(nextBirthday.date,today)} · {new Date(`${nextBirthday.date}T12:00:00`).toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric"})} · {nextBirthday.age}. narozeniny</div></>:"Zatím nikdo nemá zadané datum narození"}/></div></div></Card></section>
     <section><div className="mb-4"><h2 className="text-lg font-bold">Škola a praxe</h2><p className="mt-1 text-xs text-slate-500">Davčův rozvrh a praxe.</p></div><div className="grid gap-6"><div className="min-w-0"><div className="mb-3 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2"><span className="text-xl opacity-70">{seasonB}</span><div><h3 className="font-bold text-[#f1e7dc]">Davčův rozvrh</h3><p className="text-xs text-[#9f8d7e]">Sudý = škola, lichý = praxe</p></div></div><div className="flex gap-2"><SmallToggle active={davidWeek==="odd"} onClick={()=>setDavidWeek("odd")}>Lichý týden{thisWeekBadge("odd")}</SmallToggle><SmallToggle active={davidWeek==="even"} onClick={()=>setDavidWeek("even")}>Sudý týden{thisWeekBadge("even")}</SmallToggle></div></div>{davidWeek==="even"?<SchoolSchedule title="Davčův školní rozvrh" person={people.find(p=>p.email==="dkudlata9@gmail.com")} schedule={davidSchool} weekParity="even"/>:<DavidPracticeSchedule practice={practice} canEdit={currentPerson?.email==="dkudlata9@gmail.com"||isAdminEmail(currentPerson?.email)} onAdd={openPractice} onDelete={deletePractice}/>}</div></div></section>
     {detailPerson&&(()=>{
@@ -2180,7 +2239,7 @@ function ShiftsPage({people,shifts,currentPerson,selectedPerson,setSelectedPerso
   const isCurrentMonth=year===now.getFullYear()&&month===now.getMonth();
   const dimmed=(s:Shift)=>Boolean(selectedPerson&&s.userId!==selectedPerson.id);
   const renderChips=(date:string,list:Shift[])=>list.map(s=>{const person=peopleById.get(s.userId);if(!person)return null;return <ShiftChip key={s.id} shift={s} person={person} date={date} dim={dimmed(s)} onClick={e=>{e.stopPropagation();setDetailShift(s);}}/>;});
-  const holidayStrip=(date:string)=>{const h=holidayOn(date);return h?<div className={`mb-1.5 truncate rounded-lg border px-2 py-1 text-[11px] font-bold ${h.official?"border-sky-300/35 bg-sky-300/10 text-sky-100":"border-violet-300/35 bg-violet-300/10 text-violet-100"}`} title={h.official?"Státní svátek":undefined}>{h.emoji} {h.name}</div>:null;};
+  const holidayStrip=(date:string)=>{const h=holidayOn(date);return h?<div className={`mb-1.5 truncate rounded-lg border px-2 py-1 text-[11px] font-bold ${isNewYearDate(date)?"border-amber-300/50 bg-amber-300/15 text-amber-100":h.official?"border-sky-300/35 bg-sky-300/10 text-sky-100":"border-violet-300/35 bg-violet-300/10 text-violet-100"}`} title={h.official?"Státní svátek":undefined}>{h.emoji} {h.name}</div>:null;};
   const birthdayStrips=(date:string)=>(birthdaysByMonthDay.get(date.slice(5))??[]).map(person=><div key={`birthday-${person.id}`} className="mb-1.5 truncate rounded-lg border border-amber-300/35 bg-amber-300/10 px-2 py-1 text-[11px] font-bold text-amber-200">🎂 {person.name} — {birthdayAgeOnDate(person.birthday,date)} let</div>);
   const monthDays=Array.from({length:daysInMonth(year,month)},(_,k)=>k+1).map(day=>`${year}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`);
   const mobileDays=monthDays.filter(date=>date===today||(shiftsByDate.get(date)?.length??0)>0||(birthdaysByMonthDay.get(date.slice(5))?.length??0)>0||holidayOn(date)!==null);
@@ -2209,7 +2268,7 @@ function ShiftsPage({people,shifts,currentPerson,selectedPerson,setSelectedPerso
           const weekend=(i%7)>=5;
           const dayShifts=shiftsByDate.get(date)??[];
           const crowded=dayShifts.length>3;
-          return <div key={date} onClick={()=>{if(!currentPerson)return;openAddShift(date)}} className={`calendar-cell relative min-h-[105px] cursor-pointer border-b border-r border-white/[0.04] p-2 transition hover:bg-white/[0.035] ${weekend?"bg-white/[0.03]":""}`} style={isToday?{background:"color-mix(in srgb, var(--theme) 12%, transparent)",boxShadow:"inset 0 0 0 2px color-mix(in srgb, var(--theme) 55%, transparent)"}:undefined}>
+          return <div key={date} onClick={()=>{if(!currentPerson)return;openAddShift(date)}} className={`calendar-cell relative min-h-[105px] cursor-pointer border-b border-r border-white/[0.04] p-2 transition hover:bg-white/[0.035] ${weekend?"bg-white/[0.03]":""}`} style={isToday?{background:"color-mix(in srgb, var(--theme) 12%, transparent)",boxShadow:"inset 0 0 0 2px color-mix(in srgb, var(--theme) 55%, transparent)"}:isNewYearDate(date)?{background:"linear-gradient(145deg,rgba(233,185,73,.20),rgba(233,185,73,.04))",boxShadow:"inset 0 0 0 1px rgba(233,185,73,.45)"}:undefined}>
             <div className={isPast?"opacity-60 transition hover:opacity-100":""}>
               <div className={`mb-2 flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold ${isToday?"theme-primary text-white":"text-slate-400"}`}>{day}</div>
               {holidayStrip(date)}
@@ -2225,7 +2284,7 @@ function ShiftsPage({people,shifts,currentPerson,selectedPerson,setSelectedPerso
         })}</div>
       </div>
       <div className="space-y-4 p-4 md:hidden">
-        {mobileDays.length===0?<Empty text="V tomto měsíci nejsou žádné směny."/>:mobileDays.map(date=>{const isToday=date===today;return <div key={date} className={`rounded-2xl border p-3 ${isToday?"border-orange-300/40 bg-orange-400/[0.07]":"border-white/[0.06] bg-white/[0.02]"} ${date<today?"opacity-70":""}`}>
+        {mobileDays.length===0?<Empty text="V tomto měsíci nejsou žádné směny."/>:mobileDays.map(date=>{const isToday=date===today;return <div key={date} className={`rounded-2xl border p-3 ${isToday?"border-orange-300/40 bg-orange-400/[0.07]":isNewYearDate(date)?"border-amber-300/40 bg-amber-300/[0.08]":"border-white/[0.06] bg-white/[0.02]"} ${date<today?"opacity-70":""}`}>
           <div className={`mb-2 text-xs font-black uppercase tracking-wider ${isToday?"text-orange-300":"text-slate-400"}`}>{isToday&&"Dnes · "}{new Date(`${date}T12:00:00`).toLocaleDateString("cs-CZ",{weekday:"long",day:"numeric",month:"numeric"})}</div>
           {holidayStrip(date)}
           {birthdayStrips(date)}
@@ -2643,7 +2702,7 @@ function SettingsPage({currentPerson,setPeople,members,themeColor,setThemeColor,
       </div>
     </Card>
     <Card className="p-6 xl:col-span-2"><div className="flex items-center gap-2"><Icon name="leaf" size={18}/><h2 className="font-bold">Sezónní vzhled a animace</h2></div><p className="mt-3 text-sm text-slate-400">Přepni mezi zimním, podzimním, halloweenským a původním klasickým vzhledem. Animace lze vypnout zvlášť.</p><div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{([
-  ["auto", "🗓️", "Automaticky", "Listopad–únor zima, ostatní měsíce podzim."],
+  ["auto", "🗓️", "Automaticky", "Listopad–únor zima, kolem Silvestra zlatá, jinak podzim."],
   ["winter", "❄️", "Zimní", "Ledově modrá, sníh, v prosinci světýlka."],
   ["autumn", "🍁", "Podzimní", "Měděná, oranžová, listí."],
   ["classic", "✨", "Klasický", "Původní barevný Směnovník."],
@@ -2802,10 +2861,17 @@ function UpdatesPage(){
       <Card className="relative overflow-hidden p-6"><div className="text-5xl">🎬</div><div className="mt-5 text-3xl font-black">Aktualizace 2.5</div><div className="mt-2 text-sm text-slate-500">Rok ve Směnovníku a nástěnka</div><div className="mt-6 rounded-2xl border border-orange-300/10 bg-orange-300/[0.04] p-4 text-sm leading-6 text-slate-300">Přehrání celého roku, živá osa dneška, hledač společného volna a nástěnka s reakcemi.</div></Card>
       <Card className="p-6"><h2 className="font-bold">Co je nového ve verzi 2.5</h2><UpdateList items={UPDATE_ITEMS_25}/></Card>
     </div>
+
+    <div className="my-8 flex items-center gap-3"><div className="h-px flex-1 bg-gradient-to-r from-transparent via-orange-300/20 to-orange-300/40"/><div className="rounded-full border border-orange-300/20 bg-orange-400/[0.06] px-4 py-2 text-xs font-black uppercase tracking-[.18em] text-orange-300">Aktualizace 2.6</div><div className="h-px flex-1 bg-gradient-to-l from-transparent via-orange-300/20 to-orange-300/40"/></div>
+
+    <div className="grid gap-5 lg:grid-cols-[.7fr_1.3fr]">
+      <Card className="relative overflow-hidden p-6"><div className="text-5xl">🥂</div><div className="mt-5 text-3xl font-black">Aktualizace 2.6</div><div className="mt-2 text-sm text-slate-500">Silvestr a Nový rok</div><div className="mt-6 rounded-2xl border border-orange-300/10 bg-orange-300/[0.04] p-4 text-sm leading-6 text-slate-300">Odpočet do půlnoci, zlatý silvestrovský vzhled, přehled, kdy budete všichni spolu, a novoroční předsevzetí.</div></Card>
+      <Card className="p-6"><h2 className="font-bold">Co je nového ve verzi 2.6</h2><UpdateList items={UPDATE_ITEMS_26}/></Card>
+    </div>
   </div>;
 }
 
-function UpdateIntroModal({onDone}:{onDone:()=>void}){return <Modal onClose={()=>{}}><div className="text-center"><div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-400/10 text-3xl">❄️</div><div className="mt-4 text-[10px] font-black uppercase tracking-[.22em] text-sky-300">Směnovník {APP_VERSION}</div><h2 className="mt-2 text-2xl font-black">Vítej v aktualizaci {APP_VERSION}</h2><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Přehraj si svůj rok, podívej se, kdo je právě v práci, najděte společné volno a nech partě vzkaz na nástěnce.</p></div><div className="mt-6 max-h-[42vh] space-y-2 overflow-y-auto pr-1">{UPDATE_ITEMS_25.map(item=><div key={item} className="flex gap-3 rounded-xl bg-white/[0.025] p-3"><span className="text-sky-300">✓</span><span className="text-sm text-slate-300">{item}</span></div>)}</div><button type="button" onClick={onDone} className="mt-6 w-full rounded-2xl theme-primary py-3.5 text-sm font-black text-white">Super, přečetl jsem si to</button></Modal>}
+function UpdateIntroModal({onDone}:{onDone:()=>void}){return <Modal onClose={()=>{}}><div className="text-center"><div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-400/10 text-3xl">🥂</div><div className="mt-4 text-[10px] font-black uppercase tracking-[.22em] text-sky-300">Směnovník {APP_VERSION}</div><h2 className="mt-2 text-2xl font-black">Vítej v aktualizaci {APP_VERSION}</h2><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">Sleduj odpočet do půlnoci, podívej se, odkdy budete na Silvestra všichni spolu, a napiš si předsevzetí do nového roku.</p></div><div className="mt-6 max-h-[42vh] space-y-2 overflow-y-auto pr-1">{UPDATE_ITEMS_26.map(item=><div key={item} className="flex gap-3 rounded-xl bg-white/[0.025] p-3"><span className="text-sky-300">✓</span><span className="text-sm text-slate-300">{item}</span></div>)}</div><button type="button" onClick={onDone} className="mt-6 w-full rounded-2xl theme-primary py-3.5 text-sm font-black text-white">Super, přečetl jsem si to</button></Modal>}
 
 // Pixelová zvířátka, která občas přeběhnou (nebo přeletí) po obrazovce – každý člen má svoje.
 // Mřížky „kostiček“; písmena odkazují do palety daného zvířete. Všechna zvířata hledí doprava (při chůzi doleva se zrcadlí).
@@ -3944,6 +4010,21 @@ function Fireworks() {
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0" style={{ position: "fixed", inset: 0, zIndex: 130 }} />;
 }
 
+function reducedMotion() { return typeof window !== "undefined" && Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches); }
+// Prvních 30 minut nového roku běží ohňostroj sám
+function midnightParty(d: Date) { return d.getMonth() === 0 && d.getDate() === 1 && d.getHours() === 0 && d.getMinutes() < 30; }
+
+const CONFETTI_COLORS = ["#e9b949", "#fff0bf", "#ff5a5a", "#5ab8ff", "#5ee08a", "#d58bff"];
+const CONFETTI = Array.from({ length: 60 }, (_, i) => {
+  const r = (n: number) => (Math.sin((i + 1) * n) + 1) / 2;
+  return { left: (i * 37 + 7) % 100, w: 6 + Math.round(r(3.3) * 5), h: 9 + Math.round(r(5.1) * 8), dur: 3.5 + r(2.7) * 3, delay: r(7.3) * 4, cx: Math.round((r(4.9) - 0.5) * 180) };
+});
+function Confetti() {
+  return <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden" style={{ position: "fixed", inset: 0, zIndex: 131 }}>
+    {CONFETTI.map((c, i) => <span key={i} className="confetti-piece" style={{ left: `${c.left}%`, width: c.w, height: c.h, background: CONFETTI_COLORS[i % CONFETTI_COLORS.length], animationDuration: `${c.dur.toFixed(2)}s`, animationDelay: `${c.delay.toFixed(2)}s`, ["--cx" as string]: `${c.cx}px` } as React.CSSProperties} />)}
+  </div>;
+}
+
 // 31. 12. od 23:00 odpočet, o půlnoci ohňostroj (30 minut), 1. 1. přání do nového roku.
 function NewYearLayer({ animations }: { animations: boolean }) {
   const [now, setNow] = useState<Date | null>(null);
@@ -3954,7 +4035,8 @@ function NewYearLayer({ animations }: { animations: boolean }) {
       const n = new Date();
       setNow(n);
       const fast = (n.getMonth() === 11 && n.getDate() === 31 && n.getHours() >= 23) || (n.getMonth() === 0 && n.getDate() === 1 && n.getHours() === 0);
-      t = setTimeout(loop, fast ? 1000 : 30000);
+      // Ve finále tiká přesně na celou sekundu, jinak se 23:00 trefí nejpozději do 30 sekund.
+      t = setTimeout(loop, fast ? 1000 - n.getMilliseconds() + 5 : 30000);
     };
     loop();
     return () => clearTimeout(t);
@@ -3967,14 +4049,15 @@ function NewYearLayer({ animations }: { animations: boolean }) {
   if (!now || typeof document === "undefined") return null;
   const m = now.getMonth(), d = now.getDate(), h = now.getHours();
   const countdown = m === 11 && d === 31 && h >= 23;
-  const party = m === 0 && d === 1 && h === 0 && now.getMinutes() < 30;
+  const party = midnightParty(now);
   const greeting = m === 0 && d === 1 && !closed;
   if (!countdown && !party && !greeting) return null;
   const secsLeft = countdown ? Math.max(0, Math.ceil((new Date(newYear, 0, 1, 0, 0, 0).getTime() - now.getTime()) / 1000)) : 0;
   const mm = String(Math.floor(secsLeft / 60)).padStart(2, "0"), ss = String(secsLeft % 60).padStart(2, "0");
   const close = () => { setClosed(true); try { localStorage.setItem(`smenovnik-ny-${newYear}`, "closed"); } catch {} };
   return createPortal(<>
-    {party && animations && <Fireworks />}
+    {party && animations && !reducedMotion() && <Fireworks />}
+    {party && animations && now.getMinutes() < 2 && <Confetti />}
     {countdown && secsLeft > 10 && <div className="pointer-events-none fixed bottom-24 right-4 z-[120] rounded-2xl border border-sky-200/25 bg-[#071226]/90 px-4 py-3 text-white shadow-2xl backdrop-blur-md lg:bottom-6" style={{ position: "fixed" }}>
       <div className="text-[10px] font-black uppercase tracking-[.18em] text-sky-300/80">🥂 Do nového roku</div>
       <div className="mt-0.5 text-2xl font-black tabular-nums">{mm}:{ss}</div>
@@ -4341,4 +4424,200 @@ function YearRecap({ people, shifts, currentPerson, animations, onClose }: { peo
       <button type="button" onClick={() => go(1)} className="rounded-xl bg-white px-7 py-3 text-sm font-black text-slate-900 hover:bg-white/90">{cur === last ? "Hotovo" : "Další"}</button>
     </div>
   </div>, document.body);
+}
+
+// ===================== VERZE 2.6: Silvestr =====================
+
+const SILVESTR_SPARKS = Array.from({ length: 26 }, (_, i) => {
+  const r = (n: number) => (Math.sin((i + 1) * n) + 1) / 2;
+  return { left: (i * 41 + 5) % 100, top: Math.round(r(3.7) * 78), size: 2 + Math.round(r(5.9) * 2), dur: (2.6 + r(2.1) * 3.4).toFixed(1), delay: (r(8.3) * 5).toFixed(1) };
+});
+const SilvestrDecor = memo(function SilvestrDecor({ animations }: { animations: boolean }) {
+  return <div aria-hidden="true" className="autumn-decor pointer-events-none fixed inset-0 overflow-hidden">
+    {SILVESTR_SPARKS.map((p, i) => <span key={i} className={`silvestr-spark ${animations ? "silvestr-spark-on" : ""}`} style={{ left: `${p.left}%`, top: `${p.top}%`, width: p.size, height: p.size, animationDuration: `${p.dur}s`, animationDelay: `-${p.delay}s` }} />)}
+  </div>;
+});
+
+// ---------- Odpočet nahoře na Přehledu ----------
+function SilvestrBanner() {
+  const [now, setNow] = useState(() => new Date());
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>;
+    const tick = () => { const n = new Date(); setNow(n); t = setTimeout(tick, 1000 - n.getMilliseconds() + 5); };
+    tick();
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => { if (!show) return; const t = setTimeout(() => setShow(false), 12000); return () => clearTimeout(t); }, [show]);
+  const year = newYearNumber(now);
+  const arrived = now.getMonth() === 0;
+  const left = Math.max(0, Math.ceil((new Date(year, 0, 1).getTime() - now.getTime()) / 1000));
+  const days = Math.floor(left / 86400), hours = Math.floor(left / 3600) % 24, minutes = Math.floor(left / 60) % 60, seconds = left % 60;
+  const word = (n: number, one: string, few: string, many: string) => n === 1 ? one : n >= 2 && n <= 4 ? few : many;
+  const units: [number, string][] = [
+    [days, word(days, "den", "dny", "dní")],
+    [hours, word(hours, "hodina", "hodiny", "hodin")],
+    [minutes, word(minutes, "minuta", "minuty", "minut")],
+    [seconds, word(seconds, "sekunda", "sekundy", "sekund")],
+  ];
+  return <section aria-label="Silvestr" className="mb-5 flex flex-wrap items-center gap-x-8 gap-y-5 overflow-hidden rounded-3xl border border-amber-300/35 p-5 text-white sm:p-6" style={{ background: "radial-gradient(circle at 92% 0%,rgba(233,185,73,.30),transparent 42%),linear-gradient(120deg,#0a1033,#151d52 60%,#1d1a3d)" }}>
+    <div className="min-w-[200px] flex-1">
+      <h2 className="text-2xl font-black tracking-tight sm:text-3xl">{arrived ? `Rok ${year} je tady! 🎆` : `Do roku ${year} zbývá`}</h2>
+      <p className="mt-1.5 text-sm text-slate-300">{arrived ? "Ať je v něm hodně volna, krátkých front a dobrých směn." : "O půlnoci se tu spustí ohňostroj, tak nech Směnovník otevřený."}</p>
+    </div>
+    {!arrived && <div role="timer" className="grid w-full grid-cols-4 gap-2 sm:w-auto sm:gap-3">{units.map(([value, label], i) => <div key={i} className="rounded-2xl border border-amber-200/20 bg-black/30 px-2 py-3 text-center sm:min-w-[84px]"><div className="text-3xl font-black tabular-nums leading-none text-amber-200 sm:text-4xl">{i === 0 ? value : String(value).padStart(2, "0")}</div><div className="mt-1.5 text-[11px] font-semibold text-slate-300">{label}</div></div>)}</div>}
+    {!midnightParty(now) && <button type="button" onClick={() => setShow(true)} disabled={show} className="rounded-xl bg-amber-300 px-5 py-3 text-xs font-black text-slate-950 transition hover:bg-amber-200 disabled:opacity-50">{arrived ? "Pustit ohňostroj znovu" : "Vyzkoušet ohňostroj"}</button>}
+    {show && typeof document !== "undefined" && createPortal(<>
+      {!reducedMotion() && <Fireworks />}
+      <Confetti />
+      <div role="status" className="pointer-events-none fixed inset-0 flex items-center justify-center px-6 text-center text-white" style={{ position: "fixed", inset: 0, zIndex: 132 }}>
+        <div className="ny-pop rounded-3xl bg-[#070b20]/80 px-8 py-6"><div className="text-3xl font-black sm:text-5xl">Šťastný nový rok {year}!</div>{!arrived && <div className="mt-2 text-sm text-amber-200">Zatím jen generálka</div>}</div>
+      </div>
+    </>, document.body)}
+  </section>;
+}
+
+// ---------- Silvestr spolu: kdo pracuje a odkdy jsou všichni volní ----------
+function silvestrPlan(people: Person[], shifts: Shift[], practice: PracticeItem[], year: number) {
+  const eve = new Date(year - 1, 11, 31), midnight = new Date(year, 0, 1), end = new Date(year, 0, 2);
+  const eveIso = toLocalDate(eve), dayIso = toLocalDate(midnight);
+  const rows = people.map(person => {
+    const mine = shifts.filter(s => s.userId === person.id);
+    const last = mine.reduce((max, s) => { const d = s.endDate || s.date; return d > max ? d : max; }, "");
+    const absence = (iso: string) => mine.find(s => !isWorkShift(s) && iso >= s.date && iso <= (s.endDate || s.date)) ?? null;
+    const day = (iso: string, from: Date, to: Date) => ({ blocks: busyBlocks(person, shifts, practice, from, to), from, absence: absence(iso), known: last >= iso });
+    return { person, all: busyBlocks(person, shifts, practice, eve, end), eve: day(eveIso, eve, midnight), day: day(dayIso, midnight, end) };
+  });
+  const atMidnight = rows.filter(r => r.all.some(b => b.start <= midnight && b.end > midnight));
+  const sick = rows.filter(r => !atMidnight.includes(r) && r.eve.absence?.type === "sick");
+  const unknown = rows.filter(r => !r.eve.known);
+  const free = rows.filter(r => !atMidnight.includes(r) && !sick.includes(r));
+  let from: Date | null = null, until: Date | null = null;
+  for (const b of free.flatMap(r => r.all)) {
+    if (b.end <= midnight && (!from || b.end > from)) from = b.end;
+    if (b.start > midnight && (!until || b.start < until)) until = b.start;
+  }
+  return { rows, atMidnight, sick, unknown, free, from, until, midnight };
+}
+
+function SilvestrShiftsCard({ people, shifts, practice }: { people: Person[]; shifts: Shift[]; practice: PracticeItem[] }) {
+  const year = newYearNumber();
+  const plan = useMemo(() => silvestrPlan(people, shifts, practice, year), [people, shifts, practice, year]);
+  const names = (list: { person: Person }[]) => list.map(r => r.person.name).join(", ");
+  // Celodenní směna končí v 23:59, to je pro oslavu prakticky půlnoc.
+  const fromLabel = !plan.from ? "celý den" : plan.midnight.getTime() - plan.from.getTime() <= 60000 ? "od půlnoci" : `od ${clockLabel(plan.from)}`;
+  const everyone = plan.atMidnight.length === 0 && plan.sick.length === 0;
+  const chip = (d: (typeof plan.rows)[number]["eve"]) => {
+    const style = (color: string) => ({ borderColor: `${color}50`, background: `${color}16`, color });
+    if (d.blocks.length > 0) return d.blocks.map(b => <span key={b.key} className="block rounded-lg border px-2 py-1" style={style(b.color)}>{b.start < d.from ? `${b.label} do ${clockLabel(b.end)}` : `${clockLabel(b.start)}–${clockLabel(b.end)}`}</span>);
+    if (d.absence) return <span className="block rounded-lg border px-2 py-1" style={style(shiftInfo[d.absence.type].color)}>{shiftInfo[d.absence.type].short}</span>;
+    if (!d.known) return <span className="block rounded-lg border border-dashed border-white/15 px-2 py-1 text-slate-400">Nezapsáno</span>;
+    return <span className="block rounded-lg border px-2 py-1" style={style("#6ee7b7")}>Volno</span>;
+  };
+  return <Card className="relative min-w-0 overflow-hidden p-5 sm:p-6">
+    <h2 className="font-bold">Silvestr spolu</h2>
+    <p className="mt-1 text-xs text-slate-400">Kdo pracuje a odkdy můžete slavit</p>
+    {people.length > 0 && <div className={`mt-4 rounded-2xl border p-4 ${everyone ? "border-emerald-300/25 bg-emerald-400/[0.07]" : "border-amber-300/25 bg-amber-300/[0.07]"}`}>
+      {plan.free.length === 0
+        ? <div className="text-sm font-bold">O půlnoci nemá volno nikdo.</div>
+        : <>
+          <div className="text-xs text-slate-300">{everyone ? "Všichni spolu" : "Ostatní spolu"} na Silvestra</div>
+          <div className="mt-0.5 text-2xl font-black">{fromLabel}</div>
+          {plan.until && <div className="mt-1 text-xs text-slate-300">Na Nový rok vstává první do práce v {clockLabel(plan.until)}.</div>}
+        </>}
+      {plan.atMidnight.length > 0 && <div className="mt-2 text-xs font-semibold text-amber-200">O půlnoci v práci: {names(plan.atMidnight)}</div>}
+      {plan.sick.length > 0 && <div className="mt-2 text-xs font-semibold text-slate-300">Nemoc: {names(plan.sick)}</div>}
+      {plan.unknown.length > 0 && <div className="mt-2 text-xs text-slate-300">Ještě se to může změnit, směny nemá zapsané: {names(plan.unknown)}</div>}
+    </div>}
+    <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-2 text-[11px] font-semibold">
+      <span /><span className="text-center text-slate-400">31. 12.</span><span className="text-center text-slate-400">1. 1.</span>
+      {plan.rows.map(r => <div key={r.person.id} className="contents">
+        <div className="flex min-w-0 items-center gap-2"><Avatar person={r.person} size={26} /><span className="truncate text-sm font-bold">{r.person.name}</span></div>
+        <div className="space-y-1 text-center">{chip(r.eve)}</div>
+        <div className="space-y-1 text-center">{chip(r.day)}</div>
+      </div>)}
+    </div>
+  </Card>;
+}
+
+// ---------- Novoroční předsevzetí ----------
+type Resolution = { id: string; authorId: string; body: string };
+const RESOLUTION_MAX = 160;
+const RESOLUTIONS_PER_PERSON = 5;
+
+function ResolutionsCard({ people, currentPerson }: { people: Person[]; currentPerson: Person | null }) {
+  const year = newYearNumber();
+  const [items, setItems] = useState<Resolution[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
+  const [text, setText] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState("");
+  const me = currentPerson?.authId ?? null;
+  const isAdmin = isAdminEmail(currentPerson?.email);
+
+  const load = async () => {
+    const { data, error } = await supabase.from("resolutions").select("id,author_id,body").eq("year", year).order("created_at", { ascending: true });
+    if (error) {
+      console.error("Chyba při načítání předsevzetí:", error);
+      const missing = error.code === "42P01" || error.code === "PGRST205";
+      setState(prev => missing ? "missing" : prev === "ready" ? prev : "error");
+      return;
+    }
+    setItems((data ?? []).map((x: any) => ({ id: x.id, authorId: x.author_id, body: x.body })));
+    setState("ready");
+  };
+  useEffect(() => {
+    if (!me) return;
+    load();
+    const i = setInterval(load, 60000);
+    return () => clearInterval(i);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me, year]);
+
+  const mineCount = items.filter(x => x.authorId === me).length;
+  const full = mineCount >= RESOLUTIONS_PER_PERSON;
+  const add = async () => {
+    const body = text.trim();
+    if (!body || !me || saving || full) return;
+    setSaving(true); setProblem("");
+    const { error } = await supabase.from("resolutions").insert({ author_id: me, year, body });
+    if (error) setProblem(`Předsevzetí se nepodařilo uložit: ${error.message}`);
+    else { setText(""); await load(); }
+    setSaving(false);
+  };
+  const remove = async (item: Resolution) => {
+    if (!confirm("Opravdu smazat toto předsevzetí?")) return;
+    setProblem("");
+    const { error } = await supabase.from("resolutions").delete().eq("id", item.id);
+    if (error) { setProblem(`Předsevzetí se nepodařilo smazat: ${error.message}`); return; }
+    setItems(prev => prev.filter(x => x.id !== item.id));
+  };
+  // Nejdřív moje, pak ostatní
+  const groups = people.filter(p => p.authId).map(person => ({ person, list: items.filter(x => x.authorId === person.authId) })).filter(g => g.list.length > 0)
+    .sort((a, b) => Number(b.person.authId === me) - Number(a.person.authId === me));
+
+  return <Card className="relative flex min-w-0 flex-col overflow-hidden p-5 sm:p-6">
+    <h2 className="font-bold">Předsevzetí na rok {year}</h2>
+    <p className="mt-1 text-xs text-slate-400">Uvidí je celá parta, tak se z nich nevykroutíš</p>
+    {state === "missing"
+      ? <div className="mt-4"><Empty text="Předsevzetí ještě nejsou zapnutá v databázi." /></div>
+      : <>
+        {full
+          ? <div className="mt-4 rounded-xl border border-white/[0.08] bg-black/20 px-4 py-3 text-xs text-slate-300">Máš {RESOLUTIONS_PER_PERSON} předsevzetí, to na jeden rok stačí. 😄</div>
+          : <div className="mt-4 flex gap-2">
+            <input value={text} maxLength={RESOLUTION_MAX} disabled={!me} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && !e.nativeEvent.isComposing) add(); }} aria-label="Nové předsevzetí" placeholder="Příští rok chci…" className="min-w-0 flex-1 rounded-xl border border-white/[0.08] bg-black/20 px-4 py-3 text-sm outline-none" />
+            <button type="button" onClick={add} disabled={saving || !text.trim() || !me} className="rounded-xl theme-primary px-4 text-xs font-bold text-white hover:brightness-110 disabled:opacity-40">{saving ? "Ukládám…" : "Přidat"}</button>
+          </div>}
+        {problem && <div role="alert" className="mt-2 text-xs text-red-300">{problem}</div>}
+        <div className="mt-4 max-h-[340px] space-y-3 overflow-y-auto pr-1">
+          {state === "loading" ? <div className="py-6 text-center text-sm text-slate-400">Načítám předsevzetí…</div>
+            : state === "error" ? <Empty text="Předsevzetí se teď nepodařilo načíst." />
+            : groups.length === 0 ? <Empty text="Zatím nikdo nic neslíbil. Začni ty." />
+            : groups.map(g => <div key={g.person.id} className="rounded-2xl border border-white/[0.06] bg-black/20 p-3">
+              <div className="flex items-center gap-2"><Avatar person={g.person} size={26} /><span className="truncate text-xs font-bold">{g.person.name}</span></div>
+              <ul className="mt-2 space-y-1.5">{g.list.map(x => <li key={x.id} className="flex items-start gap-2 text-sm text-slate-200"><span className="theme-text">•</span><span className="min-w-0 flex-1 break-words">{x.body}</span>{(x.authorId === me || isAdmin) && <button type="button" onClick={() => remove(x)} aria-label={`Smazat předsevzetí: ${x.body}`} title="Smazat" className="shrink-0 rounded-lg px-2 text-base leading-5 text-slate-400 hover:text-red-400">×</button>}</li>)}</ul>
+            </div>)}
+        </div>
+      </>}
+  </Card>;
 }
